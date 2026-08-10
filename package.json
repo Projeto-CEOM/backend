@@ -1,20 +1,20 @@
 {
-  "name": "projeto-ceom",
+  "name": "projetoespbackend",
   "version": "1.0.0",
-  "type": "module",
-  "main": "sec/index.js",
-  "repository": "git@github.com:Projeto-CEOM/backend.git",
-  "author": "",
-  "license": "MIT",
+  "main": "index.js",
   "scripts": {
-    "start": "node src/index.js",
-    "dev": "nodemon src/index.js"
+    "test": "echo \"Error: no test specified\" && exit 1"
   },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
   "dependencies": {
-    "dotenv": "^17.4.2",
+    "@prisma/client": "^7.9.1",
     "express": "^5.2.1"
   },
   "devDependencies": {
-    "nodemon": "^3.1.14"
+    "@types/node": "^26.1.2",
+    "prisma": "^7.9.1"
   }
 }

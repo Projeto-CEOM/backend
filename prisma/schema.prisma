@@ -1,0 +1,154 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            BigInt   @id @default(autoincrement())
+  name          String   @db.VarChar(100)
+  email         String   @unique @db.VarChar(150)
+  passwordHash  String   @map("password_hash") @db.VarChar(255)
+  permissions   String?  @db.VarChar(255)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("users")
+}
+
+model Configuration {
+  id                   BigInt   @id @default(autoincrement())
+  syncIntervalMinutes  Int?     @map("sync_interval_minutes")
+  accessPassword       String?  @map("access_password") @db.VarChar(255)
+  retentionDays        Int      @default(7) @map("retention_days")
+
+  retentionSchedules   RetentionSchedule[]
+
+  @@map("configurations")
+}
+
+model Room {
+  id          BigInt   @id @default(autoincrement())
+  name        String   @db.VarChar(100)
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  sensors             Sensor[]
+  telegramContacts    RoomTelegramContact[]
+  limits              Limit[]
+  alertLogs           AlertLog[]
+
+  @@map("rooms")
+}
+
+model Sensor {
+  id          BigInt   @id @default(autoincrement())
+  roomId      BigInt?  @map("room_id")
+  identifier  String?  @unique @db.VarChar(100)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  room        Room?    @relation(fields: [roomId], references: [id], onDelete: SetNull)
+
+  readings        SensorReading[]
+  readingsSummary SensorReadingSummary[]
+  limits          Limit[]
+  alertLogs       AlertLog[]
+
+  @@map("sensors")
+}
+
+model SensorReading {
+  id         BigInt   @id @default(autoincrement())
+  sensorId   BigInt   @map("sensor_id")
+  tempValue  Decimal? @map("temp_value") @db.Decimal(10, 2)
+  humValue   Decimal? @map("hum_value") @db.Decimal(10, 2)
+  co2Value   Decimal? @map("co2_value") @db.Decimal(10, 2)
+  recordedAt DateTime @default(now()) @map("recorded_at") @db.Timestamptz
+
+  sensor     Sensor   @relation(fields: [sensorId], references: [id], onDelete: Cascade)
+
+  @@index([sensorId, recordedAt(sort: Desc)], map: "idx_readings_sensor_time")
+  @@map("sensor_readings")
+}
+
+model SensorReadingSummary {
+  id            BigInt   @id @default(autoincrement())
+  sensorId      BigInt   @map("sensor_id")
+  periodStart   DateTime @map("period_start") @db.Timestamptz
+  avgTemp       Decimal? @map("avg_temp") @db.Decimal(10, 2)
+  avgHum        Decimal? @map("avg_hum") @db.Decimal(10, 2)
+  avgCo2        Decimal? @map("avg_co2") @db.Decimal(10, 2)
+  readingsCount Int?     @map("readings_count")
+
+  sensor        Sensor   @relation(fields: [sensorId], references: [id], onDelete: Cascade)
+
+  @@index([sensorId, periodStart(sort: Desc)], map: "idx_summary_sensor_time")
+  @@map("sensor_readings_summary")
+}
+
+model TelegramContact {
+  id         BigInt   @id @default(autoincrement())
+  telegramId String   @unique @map("telegram_id") @db.VarChar(100)
+  name       String?  @db.VarChar(100)
+
+  rooms      RoomTelegramContact[]
+
+  @@map("telegram_contacts")
+}
+
+model RoomTelegramContact {
+  roomId            BigInt @map("room_id")
+  telegramContactId BigInt @map("telegram_contact_id")
+
+  room              Room            @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  telegramContact   TelegramContact @relation(fields: [telegramContactId], references: [id], onDelete: Cascade)
+
+  @@id([roomId, telegramContactId])
+  @@map("room_telegram_contacts")
+}
+
+model Limit {
+  id        BigInt   @id @default(autoincrement())
+  roomId    BigInt   @map("room_id")
+  sensorId  BigInt?  @map("sensor_id")
+  type      String?  @db.VarChar(20) // 'temperature', 'humidity' ou 'co2'
+  minValue  Decimal? @map("min_value") @db.Decimal(10, 2)
+  maxValue  Decimal? @map("max_value") @db.Decimal(10, 2)
+
+  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  sensor    Sensor?  @relation(fields: [sensorId], references: [id], onDelete: Cascade)
+
+  @@map("limits")
+}
+
+model AlertLog {
+  id          BigInt   @id @default(autoincrement())
+  roomId      BigInt   @map("room_id")
+  sensorId    BigInt?  @map("sensor_id")
+  alertType   String?  @map("alert_type") @db.VarChar(20)
+  value       Decimal? @db.Decimal(10, 2)
+  message     String?
+  triggeredAt DateTime @default(now()) @map("triggered_at") @db.Timestamptz
+
+  room        Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  sensor      Sensor?  @relation(fields: [sensorId], references: [id], onDelete: SetNull)
+
+  @@map("alert_logs")
+}
+
+model RetentionSchedule {
+  id               BigInt        @id @default(autoincrement())
+  configurationId  BigInt        @map("configuration_id")
+  timeOfDay        DateTime      @map("time_of_day") @db.Time
+  toleranceMinutes Int           @default(5) @map("tolerance_minutes")
+
+  configuration    Configuration @relation(fields: [configurationId], references: [id], onDelete: Cascade)
+
+  @@map("retention_schedule")
+}

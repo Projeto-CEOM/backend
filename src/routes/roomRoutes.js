@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const controller = require("../controllers/roomController");
+const controller = require("../controllers/RoomController");
 
 router.post("/", controller.create);
 router.get("/", controller.findAll);

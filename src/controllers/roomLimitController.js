@@ -182,7 +182,7 @@ async function remove(req, res) {
       await tx.room.delete({ where: { id: roomId } });
     });
 
-    res.status(204).send();
+    res.status(200).json({ message: "Sala removida com sucesso" });
   } catch (err) {
     if (err.code === "P2025") {
       return res.status(404).json({ error: "Sala não encontrada" });

@@ -6,7 +6,7 @@ const SALT_ROUNDS = 10;
 
 async function register(req, res) {
   try {
-    const { name, email, password } = req.body;
+    const { name, email, password, permissions } = req.body;
 
     if (!name || !email || !password) {
       return res.status(400).json({ error: "Campos obrigatórios faltando" });
@@ -20,7 +20,7 @@ async function register(req, res) {
     const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
 
     const user = await prisma.user.create({
-      data: { name, email, passwordHash },
+      data: { name, email, passwordHash, permissions },
     });
 
     res.status(201).json({

@@ -67,8 +67,6 @@ async function create(req, res) {
 }
 
 async function getRoomAndLimits(req, res) {
-  console.log("haaland");
-
   try {
     const rooms = await prisma.room.findMany({
       include: {

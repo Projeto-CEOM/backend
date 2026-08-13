@@ -89,4 +89,25 @@ async function getRoomAndLimits(req, res) {
   }
 }
 
-module.exports = { create, getRoomAndLimits };
+async function findById(req, res) {
+  try {
+    const { id } = req.params;
+
+    const room = await prisma.room.findUnique({
+      where: { id: BigInt(id) },
+      include: {
+        limits: { where: { sensorId: null } },
+      },
+    });
+
+    if (!room) {
+      return res.status(404).json({ error: "Sala não encontrada" });
+    }
+
+    res.json(serialize(room));
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+}
+
+module.exports = { create, getRoomAndLimits, findById };

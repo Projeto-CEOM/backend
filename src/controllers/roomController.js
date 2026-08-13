@@ -47,4 +47,4 @@ async function remove(req, res) {
   }
 }
 
-module.exports = { create, findAll, findById, update, remove };
+module.exports = { findAll, update, remove };

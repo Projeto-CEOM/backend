@@ -1,34 +1,66 @@
 const { prisma } = require("../services/connectDB");
 
+function extractLimit(limits, type) {
+  return limits.find((l) => l.type === type) ?? null;
+}
+
 function serialize(room) {
+  const tempLimit = extractLimit(room.limits, "temperature");
+  const humidityLimit = extractLimit(room.limits, "humidity");
+
   return {
-    ...room,
     id: room.id.toString(),
-    limits: room.limits.map((l) => ({
-      ...l,
-      id: l.id.toString(),
-      roomId: l.roomId.toString(),
-      sensorId: l.sensorId ? l.sensorId.toString() : null,
-      minValue: l.minValue !== null ? Number(l.minValue) : null,
-      maxValue: l.maxValue !== null ? Number(l.maxValue) : null,
-    })),
+    name: room.name,
+    description: room.description,
+    createdAt: room.createdAt,
+    tempMin:
+      tempLimit?.minValue !== undefined && tempLimit?.minValue !== null
+        ? Number(tempLimit.minValue)
+        : null,
+    tempMax:
+      tempLimit?.maxValue !== undefined && tempLimit?.maxValue !== null
+        ? Number(tempLimit.maxValue)
+        : null,
+    humidityMin:
+      humidityLimit?.minValue !== undefined && humidityLimit?.minValue !== null
+        ? Number(humidityLimit.minValue)
+        : null,
+    humidityMax:
+      humidityLimit?.maxValue !== undefined && humidityLimit?.maxValue !== null
+        ? Number(humidityLimit.maxValue)
+        : null,
   };
 }
 
 async function create(req, res) {
   try {
-    const { name, description, limits } = req.body;
+    const { name, description, tempMin, tempMax, humidityMin, humidityMax } =
+      req.body;
+
+    const limits = [];
+
+    if (tempMin !== undefined || tempMax !== undefined) {
+      limits.push({
+        type: "temperature",
+        minValue: tempMin,
+        maxValue: tempMax,
+      });
+    }
+
+    if (humidityMin !== undefined || humidityMax !== undefined) {
+      limits.push({
+        type: "humidity",
+        minValue: humidityMin,
+        maxValue: humidityMax,
+      });
+    }
 
     const room = await prisma.room.create({
       data: {
         name,
         description,
         limits: {
-          create: (limits ?? []).map((l) => ({
-            type: l.type,
-            minValue: l.minValue,
-            maxValue: l.maxValue,
-          })),
+          create: limits,
         },
       },
       include: { limits: true },

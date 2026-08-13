@@ -173,8 +173,14 @@ async function update(req, res) {
 async function remove(req, res) {
   try {
     const { id } = req.params;
+    const roomId = BigInt(id);
 
-    await prisma.room.delete({ where: { id: BigInt(id) } });
+    await prisma.$transaction(async (tx) => {
+      await tx.limit.deleteMany({
+        where: { roomId, sensorId: null },
+      });
+      await tx.room.delete({ where: { id: roomId } });
+    });
 
     res.status(204).send();
   } catch (err) {

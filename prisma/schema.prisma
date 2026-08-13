@@ -115,13 +115,13 @@ model RoomTelegramContact {
 
 model Limit {
   id        BigInt   @id @default(autoincrement())
-  roomId    BigInt   @map("room_id")
+  roomId    BigInt?  @map("room_id")
   sensorId  BigInt?  @map("sensor_id")
-  type      String?  @db.VarChar(20) // 'temperature', 'humidity' ou 'co2'
+  type      String?  @db.VarChar(20)
   minValue  Decimal? @map("min_value") @db.Decimal(10, 2)
   maxValue  Decimal? @map("max_value") @db.Decimal(10, 2)
 
-  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  room      Room?    @relation(fields: [roomId], references: [id], onDelete: SetNull)
   sensor    Sensor?  @relation(fields: [sensorId], references: [id], onDelete: Cascade)
 
   @@map("limits")

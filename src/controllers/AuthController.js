@@ -1,6 +1,6 @@
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
-const { prisma } = require("../services/connectDB");
+const { prisma } = require("../services/ConnectDB");
 
 const SALT_ROUNDS = 10;
 

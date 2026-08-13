@@ -1,6 +1,6 @@
 require("dotenv/config");
 const app = require("./src/app");
-const { connectDB } = require("./src/services/connectDB");
+const { connectDB } = require("./src/services/ConnectDB");
 
 const PORT = process.env.PORT || 6767;
 

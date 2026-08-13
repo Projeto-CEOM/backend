@@ -1,4 +1,4 @@
-const { prisma } = require("../services/connectDB");
+const { prisma } = require("../services/ConnectDB");
 
 function extractLimit(limits, type) {
   return limits.find((l) => l.type === type) ?? null;

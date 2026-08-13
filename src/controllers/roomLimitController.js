@@ -1,9 +1,20 @@
 const { prisma } = require("../services/connectDB");
 
+function serialize(room) {
+  return {
+    ...room,
+    id: room.id.toString(),
+    limits: room.limits.map((l) => ({
+      ...l,
+      id: l.id.toString(),
+      roomId: l.roomId.toString(),
+      sensorId: l.sensorId ? l.sensorId.toString() : null,
+    })),
+  };
+}
+
 async function create(req, res) {
   try {
-    console.log("Body: ", req.body);
-
     const { name, description, tempMin, tempMax, humidityMin, humidityMax } =
       req.body;
     const limits = [];
@@ -55,4 +66,21 @@ async function create(req, res) {
   }
 }
 
-module.exports = { create };
+async function getRoomAndLimits(req, res) {
+  console.log("haaland");
+
+  try {
+    const rooms = await prisma.room.findMany({
+      include: {
+        limits: {
+          where: { sensorId: null },
+        },
+      },
+    });
+
+    res.status(201).json(rooms.map(serialize));
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+}
+module.exports = { create, getRoomAndLimits };

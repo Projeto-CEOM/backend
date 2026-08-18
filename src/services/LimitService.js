@@ -1,4 +1,4 @@
-const { prisma } = require("./connectDB");
+const { prisma } = require("./ConnectDB");
 
 // Retorna o limite aplicável a um sensor: prioriza limite específico
 // do sensor; se não existir, cai pro limite geral da sala.

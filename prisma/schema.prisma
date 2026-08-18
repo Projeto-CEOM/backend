@@ -17,6 +17,7 @@ model User {
   email         String   @unique @db.VarChar(150)
   passwordHash  String   @map("password_hash") @db.VarChar(255)
   permissions   String?  @db.VarChar(255)
+  role          String   @default("viewer") @db.VarChar(20)
   createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz
 
   @@map("users")

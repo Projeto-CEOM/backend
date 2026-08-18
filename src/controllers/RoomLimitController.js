@@ -1,4 +1,7 @@
 const { prisma } = require("../services/ConnectDB");
+const { nullifyNonNumber } = require("../utils/nullifyNonNumber");
+const { handleError } = require("../utils/handleError");
+const { requireFields } = require("../utils/requiredFields");
 
 function extractLimit(limits, type) {
   return limits.find((l) => l.type === type) ?? null;
@@ -13,22 +16,10 @@ function serialize(room) {
     name: room.name,
     description: room.description,
     createdAt: room.createdAt,
-    tempMin:
-      tempLimit?.minValue !== undefined && tempLimit?.minValue !== null
-        ? Number(tempLimit.minValue)
-        : null,
-    tempMax:
-      tempLimit?.maxValue !== undefined && tempLimit?.maxValue !== null
-        ? Number(tempLimit.maxValue)
-        : null,
-    humidityMin:
-      humidityLimit?.minValue !== undefined && humidityLimit?.minValue !== null
-        ? Number(humidityLimit.minValue)
-        : null,
-    humidityMax:
-      humidityLimit?.maxValue !== undefined && humidityLimit?.maxValue !== null
-        ? Number(humidityLimit.maxValue)
-        : null,
+    tempMin: nullifyNonNumber(tempLimit?.minValue),
+    tempMax: nullifyNonNumber(tempLimit?.maxValue),
+    humidityMin: nullifyNonNumber(humidityLimit?.minValue),
+    humidityMax: nullifyNonNumber(humidityLimit?.maxValue),
   };
 }
 
@@ -36,6 +27,8 @@ async function create(req, res) {
   try {
     const { name, description, tempMin, tempMax, humidityMin, humidityMax } =
       req.body;
+
+    if (!requireFields(res, req.body, ["name"])) return;
 
     const limits = [];
 
@@ -69,7 +62,7 @@ async function create(req, res) {
     res.status(201).json(serialize(room));
   } catch (err) {
     console.log("err: ", err);
-    res.status(500).json({ error: err.message });
+    return handleError(res, err);
   }
 }
 
@@ -85,7 +78,7 @@ async function getRoomAndLimits(req, res) {
 
     res.status(200).json(rooms.map(serialize));
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    return handleError(res, err);
   }
 }
 
@@ -106,7 +99,7 @@ async function findLimitByRoom(req, res) {
 
     res.json(serialize(room));
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    return handleError(res, err);
   }
 }
 
@@ -166,7 +159,7 @@ async function update(req, res) {
     res.json(serialize(room));
   } catch (err) {
     console.log("err: ", err);
-    res.status(500).json({ error: err.message });
+    return handleError(res, err);
   }
 }
 
@@ -187,7 +180,7 @@ async function remove(req, res) {
     if (err.code === "P2025") {
       return res.status(404).json({ error: "Sala não encontrada" });
     }
-    res.status(500).json({ error: err.message });
+    return handleError(res, err);
   }
 }
 

@@ -1,15 +1,22 @@
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const { prisma } = require("../services/ConnectDB");
+const { handleError } = require("../utils/handleError");
+const { requireFields } = require("../utils/requiredFields");
+const { ROLES, DEFAULT_ROLE, isValidRole } = require("../utils/roles");
 
 const SALT_ROUNDS = 10;
 
 async function register(req, res) {
   try {
-    const { name, email, password, permissions } = req.body;
+    const { name, email, password, permissions, role } = req.body;
 
-    if (!name || !email || !password) {
-      return res.status(400).json({ error: "Campos obrigatórios faltando" });
+    if (!requireFields(res, req.body, ["name", "email", "password"])) return;
+
+    if (role !== undefined && !isValidRole(role)) {
+      return res
+        .status(400)
+        .json({ error: `Role inválida. Use uma destas: ${ROLES.join(", ")}` });
     }
 
     const existing = await prisma.user.findUnique({ where: { email } });
@@ -20,16 +27,23 @@ async function register(req, res) {
     const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
 
     const user = await prisma.user.create({
-      data: { name, email, passwordHash, permissions },
+      data: {
+        name,
+        email,
+        passwordHash,
+        permissions,
+        role: role ?? DEFAULT_ROLE,
+      },
     });
 
     res.status(201).json({
       id: user.id.toString(),
       name: user.name,
       email: user.email,
+      role: user.role,
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    return handleError(res, err);
   }
 }
 
@@ -37,9 +51,7 @@ async function login(req, res) {
   try {
     const { email, password } = req.body;
 
-    if (!email || !password) {
-      return res.status(400).json({ error: "Email e senha obrigatórios" });
-    }
+    if (!requireFields(res, req.body, ["email", "password"])) return;
 
     const user = await prisma.user.findUnique({ where: { email } });
     if (!user) {
@@ -52,7 +64,7 @@ async function login(req, res) {
     }
 
     const token = jwt.sign(
-      { id: user.id.toString(), email: user.email },
+      { id: user.id.toString(), email: user.email, role: user.role },
       process.env.JWT_SECRET,
       { expiresIn: "7d" },
     );
@@ -63,10 +75,11 @@ async function login(req, res) {
         id: user.id.toString(),
         name: user.name,
         email: user.email,
+        role: user.role,
       },
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    return handleError(res, err);
   }
 }
 

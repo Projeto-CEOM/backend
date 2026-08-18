@@ -1,0 +1,128 @@
+const API_URL = (process.env.API_URL ?? "http://localhost:6767/api").replace(
+  /\/$/,
+  "",
+);
+const SENSORS = (process.env.SENSORS ?? "ESP32-SIM-01")
+  .split(",")
+  .map((identifier) => identifier.trim())
+  .filter(Boolean);
+const INTERVAL_MS = Number(process.env.INTERVAL_MS ?? 60000);
+const EXCURSION_CHANCE = Number(process.env.EXCURSION_CHANCE ?? 0.15);
+const RUN_ONCE = process.argv.includes("--once");
+
+const SIGNALS = {
+  tempValue: { start: 22, min: 18, max: 27, step: 0.4, excursion: 9, unit: "°C" },
+  humValue: { start: 55, min: 40, max: 70, step: 1.5, excursion: 25, unit: "%" },
+  co2Value: { start: 600, min: 400, max: 900, step: 25, excursion: 700, unit: "ppm" },
+};
+
+const state = new Map(
+  SENSORS.map((identifier) => [
+    identifier,
+    Object.fromEntries(
+      Object.entries(SIGNALS).map(([field, config]) => [field, config.start]),
+    ),
+  ]),
+);
+
+function clamp(value, min, max) {
+  return Math.min(Math.max(value, min), max);
+}
+
+function round(value) {
+  return Math.round(value * 100) / 100;
+}
+
+function nextReading(identifier) {
+  const current = state.get(identifier);
+  const excursion = Math.random() < EXCURSION_CHANCE;
+  const field = excursion
+    ? Object.keys(SIGNALS)[Math.floor(Math.random() * 3)]
+    : null;
+
+  const reading = {};
+
+  for (const [name, config] of Object.entries(SIGNALS)) {
+    const drift = (Math.random() - 0.5) * 2 * config.step;
+    const value = clamp(current[name] + drift, config.min, config.max);
+
+    current[name] = value;
+
+    reading[name] = round(
+      name === field
+        ? value + config.excursion * (Math.random() < 0.5 ? -1 : 1)
+        : value,
+    );
+  }
+
+  return { reading, excursionField: field };
+}
+
+function formatReading(reading) {
+  return Object.entries(SIGNALS)
+    .map(([field, config]) => `${field.replace("Value", "")} ${reading[field]}${config.unit}`)
+    .join("  ");
+}
+
+async function send(identifier) {
+  const { reading, excursionField } = nextReading(identifier);
+  const stamp = new Date().toLocaleTimeString("pt-BR");
+  const prefix = `[${stamp}] ${identifier}  ${formatReading(reading)}`;
+
+  try {
+    const response = await fetch(`${API_URL}/readings`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ identifier, ...reading }),
+      signal: AbortSignal.timeout(10000),
+    });
+
+    const body = await response.json().catch(() => null);
+
+    if (!response.ok) {
+      console.error(`${prefix} -> ${response.status} ${body?.error ?? ""}`);
+
+      if (response.status === 404) {
+        console.error(
+          `  Cadastre o sensor com identifier "${identifier}" (POST ${API_URL}/sensor) antes de simular.`,
+        );
+      }
+
+      return;
+    }
+
+    const alerts = body?.alerts ?? [];
+    const marker = excursionField ? " (excursão forçada)" : "";
+
+    console.log(`${prefix} -> 201${marker}`);
+    alerts.forEach((alert) => console.log(`  ${alert.alertType}: ${alert.message}`));
+  } catch (err) {
+    console.error(`${prefix} -> falha de rede: ${err.message}`);
+  }
+}
+
+async function tick() {
+  for (const identifier of SENSORS) {
+    await send(identifier);
+  }
+}
+
+async function main() {
+  console.log(
+    `Simulador ESP32 -> ${API_URL}/readings | sensores: ${SENSORS.join(", ")} | intervalo: ${INTERVAL_MS}ms`,
+  );
+
+  await tick();
+
+  if (RUN_ONCE) return;
+
+  const timer = setInterval(tick, INTERVAL_MS);
+
+  process.on("SIGINT", () => {
+    clearInterval(timer);
+    console.log("\nSimulador encerrado.");
+    process.exit(0);
+  });
+}
+
+main();

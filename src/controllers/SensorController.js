@@ -1,4 +1,6 @@
 const { prisma } = require("../services/ConnectDB");
+const { handleError } = require("../utils/handleError");
+const { requireFields } = require("../utils/requiredFields");
 
 function extractLimit(limits, type) {
   return limits.find((l) => l.type === type) ?? null;
@@ -67,9 +69,7 @@ async function create(req, res) {
     const { name, roomId, tempMin, tempMax, humidityMin, humidityMax } =
       req.body;
 
-    if (!name || !roomId) {
-      return res.status(400).json({ error: "name e roomId são obrigatórios" });
-    }
+    if (!requireFields(res, req.body, ["name", "roomId"])) return;
 
     const room = await prisma.room.findUnique({
       where: { id: BigInt(roomId) },
@@ -132,7 +132,7 @@ async function create(req, res) {
         .json({ error: "Já existe um sensor com esse nome" });
     }
     console.log("err: ", err);
-    res.status(500).json({ error: err.message });
+    return handleError(res, err);
   }
 }
 
@@ -141,7 +141,7 @@ async function findAll(req, res) {
     const sensors = await prisma.sensor.findMany({ include: sensorInclude });
     res.json(sensors.map(serialize));
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    return handleError(res, err);
   }
 }
 
@@ -160,7 +160,7 @@ async function findById(req, res) {
 
     res.json(serialize(sensor));
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    return handleError(res, err);
   }
 }
 
@@ -182,7 +182,7 @@ async function findByRoom(req, res) {
 
     res.json(sensors.map(serialize));
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    return handleError(res, err);
   }
 }
 
@@ -273,7 +273,7 @@ async function update(req, res) {
       return res.status(404).json({ error: "Sensor não encontrado" });
     }
     console.log("err: ", err);
-    res.status(500).json({ error: err.message });
+    return handleError(res, err);
   }
 }
 
@@ -288,7 +288,7 @@ async function remove(req, res) {
     if (err.code === "P2025") {
       return res.status(404).json({ error: "Sensor não encontrado" });
     }
-    res.status(500).json({ error: err.message });
+    return handleError(res, err);
   }
 }
 

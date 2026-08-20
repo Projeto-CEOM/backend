@@ -1,10 +1,19 @@
-const { prisma } = require("../services/ConnectDB");
 const { handleError } = require("../utils/handleError");
-const { toBigInt, toDateRange, toLimit } = require("../utils/parseQuery");
+const { toBigInt, toDateRange } = require("../utils/parseQuery");
+const { parsePagination, paginated } = require("../utils/pagination");
 const { decimalToNumber } = require("../utils/decimalToNumber");
 const { evaluateReading } = require("../services/AlertService");
 
 const VALUE_FIELDS = ["tempValue", "humValue", "co2Value"];
+
+const SORTABLE = {
+  id: "id",
+  recordedAt: "recordedAt",
+  tempValue: "tempValue",
+  humValue: "humValue",
+  co2Value: "co2Value",
+  sensorIdentifier: "sensor.identifier",
+};
 
 const readingInclude = {
   sensor: { include: { room: true } },
@@ -77,9 +86,9 @@ async function create(req, res) {
         return res.status(400).json({ error: "sensorId inválido" });
       }
 
-      sensor = await prisma.sensor.findUnique({ where: { id: parsedId } });
+      sensor = await req.db.sensor.findUnique({ where: { id: parsedId } });
     } else {
-      sensor = await prisma.sensor.findUnique({ where: { identifier } });
+      sensor = await req.db.sensor.findUnique({ where: { identifier } });
     }
 
     if (!sensor) {
@@ -106,7 +115,7 @@ async function create(req, res) {
       return res.status(400).json({ error: "recordedAt inválido" });
     }
 
-    const reading = await prisma.sensorReading.create({
+    const reading = await req.db.sensorReading.create({
       data: {
         sensorId: sensor.id,
         ...values,
@@ -118,7 +127,7 @@ async function create(req, res) {
     let alerts = [];
 
     try {
-      alerts = await evaluateReading(reading, reading.sensor);
+      alerts = await evaluateReading(req.db, reading, reading.sensor);
     } catch (err) {
       console.error("Falha ao avaliar alertas da leitura:", err.message);
     }
@@ -134,7 +143,13 @@ async function create(req, res) {
 
 async function findAll(req, res) {
   try {
-    const { sensorId, roomId, from, to, limit } = req.query;
+    const { sensorId, roomId, from, to } = req.query;
+
+    const paging = parsePagination(res, req.query, {
+      sortable: SORTABLE,
+      defaultSortBy: "recordedAt",
+    });
+    if (!paging) return;
 
     const where = {};
 
@@ -161,14 +176,18 @@ async function findAll(req, res) {
     const recordedAt = toDateRange(from, to);
     if (recordedAt) where.recordedAt = recordedAt;
 
-    const readings = await prisma.sensorReading.findMany({
-      where,
-      include: readingInclude,
-      orderBy: { recordedAt: "desc" },
-      take: toLimit(limit),
-    });
+    const [readings, total] = await Promise.all([
+      req.db.sensorReading.findMany({
+        where,
+        include: readingInclude,
+        orderBy: paging.orderBy,
+        skip: paging.skip,
+        take: paging.take,
+      }),
+      req.db.sensorReading.count({ where }),
+    ]);
 
-    res.json(readings.map(serialize));
+    res.json(paginated(readings.map(serialize), total, paging));
   } catch (err) {
     return handleError(res, err);
   }

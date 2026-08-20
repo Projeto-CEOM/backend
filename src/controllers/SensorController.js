@@ -1,6 +1,14 @@
-const { prisma } = require("../services/ConnectDB");
 const { handleError } = require("../utils/handleError");
 const { requireFields } = require("../utils/requiredFields");
+const { parsePagination, paginated } = require("../utils/pagination");
+const { toBigInt } = require("../utils/parseQuery");
+
+const SORTABLE = {
+  id: "id",
+  identifier: "identifier",
+  createdAt: "createdAt",
+  roomName: "room.name",
+};
 
 function extractLimit(limits, type) {
   return limits.find((l) => l.type === type) ?? null;
@@ -47,18 +55,18 @@ const sensorInclude = {
   },
 };
 
-async function upsertSensorLimit(sensorId, roomId, type, minValue, maxValue) {
-  const existing = await prisma.limit.findFirst({
+async function upsertSensorLimit(db, sensorId, roomId, type, minValue, maxValue) {
+  const existing = await db.limit.findFirst({
     where: { sensorId, type },
   });
 
   if (existing) {
-    await prisma.limit.update({
+    await db.limit.update({
       where: { id: existing.id },
       data: { minValue, maxValue },
     });
   } else {
-    await prisma.limit.create({
+    await db.limit.create({
       data: { sensorId, roomId, type, minValue, maxValue },
     });
   }
@@ -71,8 +79,14 @@ async function create(req, res) {
 
     if (!requireFields(res, req.body, ["name", "roomId"])) return;
 
-    const room = await prisma.room.findUnique({
-      where: { id: BigInt(roomId) },
+    const parsedRoomId = toBigInt(roomId);
+
+    if (parsedRoomId === null) {
+      return res.status(400).json({ error: "roomId inválido" });
+    }
+
+    const room = await req.db.room.findUnique({
+      where: { id: parsedRoomId },
       include: { limits: { where: { sensorId: null } } },
     });
 
@@ -115,7 +129,7 @@ async function create(req, res) {
       });
     }
 
-    const sensor = await prisma.sensor.create({
+    const sensor = await req.db.sensor.create({
       data: {
         identifier: name,
         roomId: room.id,
@@ -138,8 +152,41 @@ async function create(req, res) {
 
 async function findAll(req, res) {
   try {
-    const sensors = await prisma.sensor.findMany({ include: sensorInclude });
-    res.json(sensors.map(serialize));
+    const paging = parsePagination(res, req.query, {
+      sortable: SORTABLE,
+      defaultSortBy: "identifier",
+      defaultSortOrder: "asc",
+    });
+    if (!paging) return;
+
+    const { roomId, q } = req.query;
+
+    const where = {};
+
+    if (roomId) {
+      const parsedRoomId = toBigInt(roomId);
+
+      if (parsedRoomId === null) {
+        return res.status(400).json({ error: "roomId inválido" });
+      }
+
+      where.roomId = parsedRoomId;
+    }
+
+    if (q) where.identifier = { contains: q, mode: "insensitive" };
+
+    const [sensors, total] = await Promise.all([
+      req.db.sensor.findMany({
+        where,
+        include: sensorInclude,
+        orderBy: paging.orderBy,
+        skip: paging.skip,
+        take: paging.take,
+      }),
+      req.db.sensor.count({ where }),
+    ]);
+
+    res.json(paginated(sensors.map(serialize), total, paging));
   } catch (err) {
     return handleError(res, err);
   }
@@ -147,10 +194,14 @@ async function findAll(req, res) {
 
 async function findById(req, res) {
   try {
-    const { id } = req.params;
+    const sensorId = toBigInt(req.params.id);
 
-    const sensor = await prisma.sensor.findUnique({
-      where: { id: BigInt(id) },
+    if (sensorId === null) {
+      return res.status(400).json({ error: "id inválido" });
+    }
+
+    const sensor = await req.db.sensor.findUnique({
+      where: { id: sensorId },
       include: sensorInclude,
     });
 
@@ -166,21 +217,39 @@ async function findById(req, res) {
 
 async function findByRoom(req, res) {
   try {
-    const { roomId } = req.params;
+    const roomId = toBigInt(req.params.roomId);
 
-    const room = await prisma.room.findUnique({
-      where: { id: BigInt(roomId) },
+    if (roomId === null) {
+      return res.status(400).json({ error: "roomId inválido" });
+    }
+
+    const paging = parsePagination(res, req.query, {
+      sortable: SORTABLE,
+      defaultSortBy: "identifier",
+      defaultSortOrder: "asc",
     });
+    if (!paging) return;
+
+    const room = await req.db.room.findUnique({ where: { id: roomId } });
+
     if (!room) {
       return res.status(404).json({ error: "Sala não encontrada" });
     }
 
-    const sensors = await prisma.sensor.findMany({
-      where: { roomId: BigInt(roomId) },
-      include: sensorInclude,
-    });
+    const where = { roomId };
 
-    res.json(sensors.map(serialize));
+    const [sensors, total] = await Promise.all([
+      req.db.sensor.findMany({
+        where,
+        include: sensorInclude,
+        orderBy: paging.orderBy,
+        skip: paging.skip,
+        take: paging.take,
+      }),
+      req.db.sensor.count({ where }),
+    ]);
+
+    res.json(paginated(sensors.map(serialize), total, paging));
   } catch (err) {
     return handleError(res, err);
   }
@@ -188,12 +257,16 @@ async function findByRoom(req, res) {
 
 async function update(req, res) {
   try {
-    const { id } = req.params;
-    const sensorId = BigInt(id);
+    const sensorId = toBigInt(req.params.id);
+
+    if (sensorId === null) {
+      return res.status(400).json({ error: "id inválido" });
+    }
+
     const { name, roomId, tempMin, tempMax, humidityMin, humidityMax } =
       req.body;
 
-    const existingSensor = await prisma.sensor.findUnique({
+    const existingSensor = await req.db.sensor.findUnique({
       where: { id: sensorId },
     });
     if (!existingSensor) {
@@ -201,9 +274,13 @@ async function update(req, res) {
     }
 
     const finalRoomId =
-      roomId !== undefined ? BigInt(roomId) : existingSensor.roomId;
+      roomId !== undefined ? toBigInt(roomId) : existingSensor.roomId;
 
-    await prisma.sensor.update({
+    if (roomId !== undefined && finalRoomId === null) {
+      return res.status(400).json({ error: "roomId inválido" });
+    }
+
+    await req.db.sensor.update({
       where: { id: sensorId },
       data: {
         ...(name !== undefined && { identifier: name }),
@@ -212,7 +289,7 @@ async function update(req, res) {
     });
 
     const room = finalRoomId
-      ? await prisma.room.findUnique({
+      ? await req.db.room.findUnique({
           where: { id: finalRoomId },
           include: { limits: { where: { sensorId: null } } },
         })
@@ -239,6 +316,7 @@ async function update(req, res) {
 
     if (tempChanged) {
       await upsertSensorLimit(
+        req.db,
         sensorId,
         finalRoomId,
         "temperature",
@@ -249,6 +327,7 @@ async function update(req, res) {
 
     if (humidityChanged) {
       await upsertSensorLimit(
+        req.db,
         sensorId,
         finalRoomId,
         "humidity",
@@ -257,7 +336,7 @@ async function update(req, res) {
       );
     }
 
-    const sensor = await prisma.sensor.findUnique({
+    const sensor = await req.db.sensor.findUnique({
       where: { id: sensorId },
       include: sensorInclude,
     });
@@ -279,9 +358,13 @@ async function update(req, res) {
 
 async function remove(req, res) {
   try {
-    const { id } = req.params;
+    const sensorId = toBigInt(req.params.id);
 
-    await prisma.sensor.delete({ where: { id: BigInt(id) } });
+    if (sensorId === null) {
+      return res.status(400).json({ error: "id inválido" });
+    }
+
+    await req.db.sensor.delete({ where: { id: sensorId } });
 
     res.status(200).json({ message: "Sensor removido com sucesso" });
   } catch (err) {

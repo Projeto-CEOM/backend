@@ -6,6 +6,8 @@ const SENSORS = (process.env.SENSORS ?? "ESP32-SIM-01")
   .split(",")
   .map((identifier) => identifier.trim())
   .filter(Boolean);
+// api key do tenant (tabela public.tenants). Sem ela a API responde 401.
+const API_KEY = process.env.API_KEY ?? "";
 const INTERVAL_MS = Number(process.env.INTERVAL_MS ?? 60000);
 const EXCURSION_CHANCE = Number(process.env.EXCURSION_CHANCE ?? 0.15);
 const RUN_ONCE = process.argv.includes("--once");
@@ -72,7 +74,10 @@ async function send(identifier) {
   try {
     const response = await fetch(`${API_URL}/readings`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        ...(API_KEY && { "x-api-key": API_KEY }),
+      },
       body: JSON.stringify({ identifier, ...reading }),
       signal: AbortSignal.timeout(10000),
     });
@@ -81,6 +86,12 @@ async function send(identifier) {
 
     if (!response.ok) {
       console.error(`${prefix} -> ${response.status} ${body?.error ?? ""}`);
+
+      if (response.status === 401) {
+        console.error(
+          "  Informe a api key do tenant em API_KEY (veja GET /api/tenants ou o seed de bootstrap).",
+        );
+      }
 
       if (response.status === 404) {
         console.error(
@@ -108,6 +119,13 @@ async function tick() {
 }
 
 async function main() {
+  if (!API_KEY) {
+    console.error(
+      "API_KEY não definida: a ingestão agora exige a api key do tenant no header x-api-key.",
+    );
+    process.exit(1);
+  }
+
   console.log(
     `Simulador ESP32 -> ${API_URL}/readings | sensores: ${SENSORS.join(", ")} | intervalo: ${INTERVAL_MS}ms`,
   );

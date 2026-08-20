@@ -1,7 +1,9 @@
-const { prisma } = require("../services/ConnectDB");
 const { handleError } = require("../utils/handleError");
 const { requireFields } = require("../utils/requiredFields");
 const { toBigInt } = require("../utils/parseQuery");
+const { parsePagination, paginated } = require("../utils/pagination");
+
+const SORTABLE = ["id", "telegramId", "name"];
 
 const contactInclude = {
   rooms: { include: { room: true } },
@@ -25,7 +27,7 @@ async function create(req, res) {
 
     if (!requireFields(res, req.body, ["telegramId"])) return;
 
-    const contact = await prisma.telegramContact.create({
+    const contact = await req.db.telegramContact.create({
       data: { telegramId: String(telegramId), name },
       include: contactInclude,
     });
@@ -43,12 +45,36 @@ async function create(req, res) {
 
 async function findAll(req, res) {
   try {
-    const contacts = await prisma.telegramContact.findMany({
-      include: contactInclude,
-      orderBy: { id: "asc" },
+    const paging = parsePagination(res, req.query, {
+      sortable: SORTABLE,
+      defaultSortBy: "id",
+      defaultSortOrder: "asc",
     });
+    if (!paging) return;
 
-    res.json(contacts.map(serialize));
+    const { q } = req.query;
+
+    const where = q
+      ? {
+          OR: [
+            { name: { contains: q, mode: "insensitive" } },
+            { telegramId: { contains: q } },
+          ],
+        }
+      : {};
+
+    const [contacts, total] = await Promise.all([
+      req.db.telegramContact.findMany({
+        where,
+        include: contactInclude,
+        orderBy: paging.orderBy,
+        skip: paging.skip,
+        take: paging.take,
+      }),
+      req.db.telegramContact.count({ where }),
+    ]);
+
+    res.json(paginated(contacts.map(serialize), total, paging));
   } catch (err) {
     return handleError(res, err);
   }
@@ -62,7 +88,7 @@ async function findById(req, res) {
       return res.status(400).json({ error: "id inválido" });
     }
 
-    const contact = await prisma.telegramContact.findUnique({
+    const contact = await req.db.telegramContact.findUnique({
       where: { id: contactId },
       include: contactInclude,
     });
@@ -85,12 +111,33 @@ async function findByRoom(req, res) {
       return res.status(400).json({ error: "roomId inválido" });
     }
 
-    const links = await prisma.roomTelegramContact.findMany({
-      where: { roomId },
-      include: { telegramContact: { include: contactInclude } },
+    const paging = parsePagination(res, req.query, {
+      sortable: { id: "telegramContactId" },
+      defaultSortBy: "id",
+      defaultSortOrder: "asc",
     });
+    if (!paging) return;
 
-    res.json(links.map((link) => serialize(link.telegramContact)));
+    const where = { roomId };
+
+    const [links, total] = await Promise.all([
+      req.db.roomTelegramContact.findMany({
+        where,
+        include: { telegramContact: { include: contactInclude } },
+        orderBy: paging.orderBy,
+        skip: paging.skip,
+        take: paging.take,
+      }),
+      req.db.roomTelegramContact.count({ where }),
+    ]);
+
+    res.json(
+      paginated(
+        links.map((link) => serialize(link.telegramContact)),
+        total,
+        paging,
+      ),
+    );
   } catch (err) {
     return handleError(res, err);
   }
@@ -106,7 +153,7 @@ async function update(req, res) {
 
     const { telegramId, name } = req.body;
 
-    const contact = await prisma.telegramContact.update({
+    const contact = await req.db.telegramContact.update({
       where: { id: contactId },
       data: {
         ...(telegramId !== undefined && { telegramId: String(telegramId) }),
@@ -137,7 +184,7 @@ async function remove(req, res) {
       return res.status(400).json({ error: "id inválido" });
     }
 
-    await prisma.$transaction(async (tx) => {
+    await req.db.$transaction(async (tx) => {
       await tx.roomTelegramContact.deleteMany({
         where: { telegramContactId: contactId },
       });
@@ -170,8 +217,8 @@ async function linkRoom(req, res) {
     }
 
     const [contact, room] = await Promise.all([
-      prisma.telegramContact.findUnique({ where: { id: contactId } }),
-      prisma.room.findUnique({ where: { id: roomId } }),
+      req.db.telegramContact.findUnique({ where: { id: contactId } }),
+      req.db.room.findUnique({ where: { id: roomId } }),
     ]);
 
     if (!contact) {
@@ -182,11 +229,11 @@ async function linkRoom(req, res) {
       return res.status(404).json({ error: "Sala não encontrada" });
     }
 
-    await prisma.roomTelegramContact.create({
+    await req.db.roomTelegramContact.create({
       data: { roomId, telegramContactId: contactId },
     });
 
-    const updated = await prisma.telegramContact.findUnique({
+    const updated = await req.db.telegramContact.findUnique({
       where: { id: contactId },
       include: contactInclude,
     });
@@ -209,7 +256,7 @@ async function unlinkRoom(req, res) {
       return res.status(400).json({ error: "id ou roomId inválido" });
     }
 
-    await prisma.roomTelegramContact.delete({
+    await req.db.roomTelegramContact.delete({
       where: {
         roomId_telegramContactId: { roomId, telegramContactId: contactId },
       },

@@ -27,12 +27,5 @@ function toDateRange(from, to) {
   return Object.keys(range).length > 0 ? range : null;
 }
 
-function toLimit(value, fallback = 100, max = 1000) {
-  const parsed = Number(value);
-
-  if (!Number.isFinite(parsed) || parsed <= 0) return fallback;
-
-  return Math.min(Math.floor(parsed), max);
-}
-
-module.exports = { toBigInt, toDate, toDateRange, toLimit };
+// Paginação e ordenação ficam em src/utils/pagination.js.
+module.exports = { toBigInt, toDate, toDateRange };

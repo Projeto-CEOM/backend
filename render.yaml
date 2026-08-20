@@ -6,7 +6,7 @@ services:
     region: oregon
     branch: main
     autoDeploy: true
-    buildCommand: npm ci && npx prisma migrate deploy
+    buildCommand: npm ci && npx prisma migrate deploy && npm run tenants:migrate
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
@@ -19,4 +19,6 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TENANT_ADMIN_PASSWORD
         sync: false

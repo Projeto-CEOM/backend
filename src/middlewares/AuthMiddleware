@@ -11,6 +11,12 @@ function authMiddleware(req, res, next) {
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+    // Token antigo (pré multi-tenant) não tem tenant: força novo login.
+    if (!decoded.tenantId || !decoded.schema) {
+      return res.status(401).json({ error: "Token inválido ou expirado" });
+    }
+
     req.user = decoded;
     next();
   } catch (err) {

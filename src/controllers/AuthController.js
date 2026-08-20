@@ -3,57 +3,54 @@ const jwt = require("jsonwebtoken");
 const { prisma } = require("../services/ConnectDB");
 const { handleError } = require("../utils/handleError");
 const { requireFields } = require("../utils/requiredFields");
-const { ROLES, DEFAULT_ROLE, isValidRole } = require("../utils/roles");
+const { parseAccount } = require("../utils/tenantSlug");
 
-const SALT_ROUNDS = 10;
+const TOKEN_EXPIRATION = "7d";
 
+function serializeUser(user) {
+  return {
+    id: user.id.toString(),
+    account: user.account,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    tenant: user.tenant
+      ? {
+          id: user.tenant.id.toString(),
+          schema: user.tenant.schema,
+          name: user.tenant.name,
+        }
+      : null,
+  };
+}
+
+// Auto-cadastro não existe mais: usuário é criado por admin ou owner.
 async function register(req, res) {
-  try {
-    const { name, email, password, permissions, role } = req.body;
-
-    if (!requireFields(res, req.body, ["name", "email", "password"])) return;
-
-    if (role !== undefined && !isValidRole(role)) {
-      return res
-        .status(400)
-        .json({ error: `Role inválida. Use uma destas: ${ROLES.join(", ")}` });
-    }
-
-    const existing = await prisma.user.findUnique({ where: { email } });
-    if (existing) {
-      return res.status(409).json({ error: "Email já cadastrado" });
-    }
-
-    const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
-
-    const user = await prisma.user.create({
-      data: {
-        name,
-        email,
-        passwordHash,
-        permissions,
-        role: role ?? DEFAULT_ROLE,
-      },
-    });
-
-    res.status(201).json({
-      id: user.id.toString(),
-      name: user.name,
-      email: user.email,
-      role: user.role,
-    });
-  } catch (err) {
-    return handleError(res, err);
-  }
+  res.status(403).json({
+    error:
+      "Auto-cadastro desabilitado. Usuários são cadastrados por admin ou owner em POST /users",
+  });
 }
 
 async function login(req, res) {
   try {
-    const { email, password } = req.body;
+    const { account, password } = req.body;
 
-    if (!requireFields(res, req.body, ["email", "password"])) return;
+    if (!requireFields(res, req.body, ["account", "password"])) return;
 
-    const user = await prisma.user.findUnique({ where: { email } });
+    const parsed = parseAccount(account);
+
+    if (!parsed) {
+      return res
+        .status(400)
+        .json({ error: "Informe o account no formato usuario@tenant" });
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { account: `${parsed.local}@${parsed.slug}` },
+      include: { tenant: true },
+    });
+
     if (!user) {
       return res.status(401).json({ error: "Credenciais inválidas" });
     }
@@ -64,23 +61,39 @@ async function login(req, res) {
     }
 
     const token = jwt.sign(
-      { id: user.id.toString(), email: user.email, role: user.role },
+      {
+        id: user.id.toString(),
+        account: user.account,
+        role: user.role,
+        tenantId: user.tenantId.toString(),
+        schema: user.tenant.schema,
+      },
       process.env.JWT_SECRET,
-      { expiresIn: "7d" },
+      { expiresIn: TOKEN_EXPIRATION },
     );
 
-    res.json({
-      token,
-      user: {
-        id: user.id.toString(),
-        name: user.name,
-        email: user.email,
-        role: user.role,
-      },
-    });
+    res.json({ token, user: serializeUser(user) });
   } catch (err) {
     return handleError(res, err);
   }
 }
 
-module.exports = { register, login };
+// Dados atualizados do dono do token — útil pro front revalidar sessão.
+async function me(req, res) {
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: BigInt(req.user.id) },
+      include: { tenant: true },
+    });
+
+    if (!user) {
+      return res.status(401).json({ error: "Usuário não existe mais" });
+    }
+
+    res.json(serializeUser(user));
+  } catch (err) {
+    return handleError(res, err);
+  }
+}
+
+module.exports = { register, login, me, serializeUser };

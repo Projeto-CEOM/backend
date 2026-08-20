@@ -1,11 +1,19 @@
-const { prisma } = require("../services/ConnectDB");
 const { handleError } = require("../utils/handleError");
-const { toBigInt, toDateRange, toLimit } = require("../utils/parseQuery");
+const { toBigInt, toDateRange } = require("../utils/parseQuery");
 const { decimalToNumber } = require("../utils/decimalToNumber");
+const { parsePagination, paginated } = require("../utils/pagination");
 
 const alertInclude = {
   room: true,
   sensor: true,
+};
+
+const SORTABLE = {
+  id: "id",
+  triggeredAt: "triggeredAt",
+  alertType: "alertType",
+  value: "value",
+  roomName: "room.name",
 };
 
 function serialize(alert) {
@@ -24,7 +32,13 @@ function serialize(alert) {
 
 async function findAll(req, res) {
   try {
-    const { roomId, sensorId, type, alertType, from, to, limit } = req.query;
+    const { roomId, sensorId, type, alertType, from, to } = req.query;
+
+    const paging = parsePagination(res, req.query, {
+      sortable: SORTABLE,
+      defaultSortBy: "triggeredAt",
+    });
+    if (!paging) return;
 
     const where = {};
 
@@ -57,14 +71,18 @@ async function findAll(req, res) {
     const triggeredAt = toDateRange(from, to);
     if (triggeredAt) where.triggeredAt = triggeredAt;
 
-    const alerts = await prisma.alertLog.findMany({
-      where,
-      include: alertInclude,
-      orderBy: { triggeredAt: "desc" },
-      take: toLimit(limit),
-    });
+    const [alerts, total] = await Promise.all([
+      req.db.alertLog.findMany({
+        where,
+        include: alertInclude,
+        orderBy: paging.orderBy,
+        skip: paging.skip,
+        take: paging.take,
+      }),
+      req.db.alertLog.count({ where }),
+    ]);
 
-    res.json(alerts.map(serialize));
+    res.json(paginated(alerts.map(serialize), total, paging));
   } catch (err) {
     return handleError(res, err);
   }
@@ -79,7 +97,7 @@ async function findById(req, res) {
       return res.status(400).json({ error: "id inválido" });
     }
 
-    const alert = await prisma.alertLog.findUnique({
+    const alert = await req.db.alertLog.findUnique({
       where: { id: alertId },
       include: alertInclude,
     });

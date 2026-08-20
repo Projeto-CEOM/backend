@@ -1,5 +1,3 @@
-const { prisma } = require("./ConnectDB");
-
 const TELEGRAM_API = "https://api.telegram.org";
 const REQUEST_TIMEOUT_MS = 5000;
 
@@ -24,12 +22,13 @@ async function sendMessage(chatId, text) {
   }
 }
 
-async function notifyRoom(roomId, text) {
+// `db` é o client do schema do tenant dono da sala (req.db).
+async function notifyRoom(db, roomId, text) {
   if (!isEnabled()) {
     return { sent: 0, failed: 0, skipped: true };
   }
 
-  const links = await prisma.roomTelegramContact.findMany({
+  const links = await db.roomTelegramContact.findMany({
     where: { roomId },
     include: { telegramContact: true },
   });

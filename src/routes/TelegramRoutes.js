@@ -1,15 +1,20 @@
 const express = require("express");
 const router = express.Router();
 const telegramContactController = require("../controllers/TelegramContactController");
+const requireRole = require("../middlewares/RequireRole");
+const { WRITER_ROLES } = require("../utils/roles");
 
-router.post("/", telegramContactController.create);
+const canWrite = requireRole(...WRITER_ROLES);
+
 router.get("/", telegramContactController.findAll);
 router.get("/room/:roomId", telegramContactController.findByRoom);
 router.get("/:id", telegramContactController.findById);
-router.put("/:id", telegramContactController.update);
-router.delete("/:id", telegramContactController.remove);
 
-router.post("/:id/rooms", telegramContactController.linkRoom);
-router.delete("/:id/rooms/:roomId", telegramContactController.unlinkRoom);
+router.post("/", canWrite, telegramContactController.create);
+router.put("/:id", canWrite, telegramContactController.update);
+router.delete("/:id", canWrite, telegramContactController.remove);
+
+router.post("/:id/rooms", canWrite, telegramContactController.linkRoom);
+router.delete("/:id/rooms/:roomId", canWrite, telegramContactController.unlinkRoom);
 
 module.exports = router;

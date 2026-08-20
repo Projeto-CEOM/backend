@@ -1,4 +1,3 @@
-const { prisma } = require("./ConnectDB");
 const { getValidLimit } = require("./LimitService");
 const { notifyRoom } = require("./TelegramService");
 const { decimalToNumber } = require("../utils/decimalToNumber");
@@ -43,8 +42,8 @@ function buildMessage({ config, status, value, limit, sensor }) {
   );
 }
 
-async function findLastStatus(sensorId, type) {
-  const last = await prisma.alertLog.findFirst({
+async function findLastStatus(db, sensorId, type) {
+  const last = await db.alertLog.findFirst({
     where: { sensorId, alertType: { startsWith: `${type}_` } },
     orderBy: { triggeredAt: "desc" },
   });
@@ -62,10 +61,10 @@ function resolveStatus(value, limit) {
   return OK;
 }
 
-async function registerAlert({ sensor, config, status, value, limit }) {
+async function registerAlert(db, { sensor, config, status, value, limit }) {
   const message = buildMessage({ config, status, value, limit, sensor });
 
-  const alert = await prisma.alertLog.create({
+  const alert = await db.alertLog.create({
     data: {
       roomId: sensor.roomId,
       sensorId: sensor.id,
@@ -76,7 +75,7 @@ async function registerAlert({ sensor, config, status, value, limit }) {
   });
 
   try {
-    await notifyRoom(sensor.roomId, message);
+    await notifyRoom(db, sensor.roomId, message);
   } catch (err) {
     console.error("Falha ao notificar Telegram:", err.message);
   }
@@ -84,7 +83,8 @@ async function registerAlert({ sensor, config, status, value, limit }) {
   return alert;
 }
 
-async function evaluateReading(reading, sensor) {
+// `db` é o client do schema do tenant da leitura (req.db).
+async function evaluateReading(db, reading, sensor) {
   if (!sensor?.roomId) return [];
 
   const created = [];
@@ -93,11 +93,11 @@ async function evaluateReading(reading, sensor) {
     const value = decimalToNumber(reading[config.field]);
     if (value === null) continue;
 
-    const limit = await getValidLimit(sensor.id, sensor.roomId, config.type);
+    const limit = await getValidLimit(db, sensor.id, sensor.roomId, config.type);
     if (!limit) continue;
 
     const status = resolveStatus(value, limit);
-    const lastStatus = await findLastStatus(sensor.id, config.type);
+    const lastStatus = await findLastStatus(db, sensor.id, config.type);
 
     if (status === OK && (lastStatus === null || lastStatus === buildAlertType(config.type, OK))) {
       continue;
@@ -106,7 +106,7 @@ async function evaluateReading(reading, sensor) {
     if (lastStatus === buildAlertType(config.type, status)) continue;
 
     created.push(
-      await registerAlert({ sensor, config, status, value, limit }),
+      await registerAlert(db, { sensor, config, status, value, limit }),
     );
   }
 

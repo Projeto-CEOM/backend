@@ -1,4 +1,4 @@
-const ROLES = ["admin", "viewer"];
+const ROLES = ["admin", "owner", "editor", "viewer"];
 const DEFAULT_ROLE = "viewer";
 
 function isValidRole(role) {

@@ -1,3 +1,5 @@
+import "dotenv/config";
+
 const API_URL = (process.env.API_URL ?? "http://localhost:6767/api").replace(
   /\/$/,
   "",
@@ -13,9 +15,30 @@ const EXCURSION_CHANCE = Number(process.env.EXCURSION_CHANCE ?? 0.15);
 const RUN_ONCE = process.argv.includes("--once");
 
 const SIGNALS = {
-  tempValue: { start: 22, min: 18, max: 27, step: 0.4, excursion: 9, unit: "°C" },
-  humValue: { start: 55, min: 40, max: 70, step: 1.5, excursion: 25, unit: "%" },
-  co2Value: { start: 600, min: 400, max: 900, step: 25, excursion: 700, unit: "ppm" },
+  tempValue: {
+    start: 22,
+    min: 18,
+    max: 27,
+    step: 0.4,
+    excursion: 9,
+    unit: "°C",
+  },
+  humValue: {
+    start: 55,
+    min: 40,
+    max: 70,
+    step: 1.5,
+    excursion: 25,
+    unit: "%",
+  },
+  co2Value: {
+    start: 600,
+    min: 400,
+    max: 900,
+    step: 25,
+    excursion: 700,
+    unit: "ppm",
+  },
 };
 
 const state = new Map(
@@ -62,7 +85,10 @@ function nextReading(identifier) {
 
 function formatReading(reading) {
   return Object.entries(SIGNALS)
-    .map(([field, config]) => `${field.replace("Value", "")} ${reading[field]}${config.unit}`)
+    .map(
+      ([field, config]) =>
+        `${field.replace("Value", "")} ${reading[field]}${config.unit}`,
+    )
     .join("  ");
 }
 
@@ -106,7 +132,9 @@ async function send(identifier) {
     const marker = excursionField ? " (excursão forçada)" : "";
 
     console.log(`${prefix} -> 201${marker}`);
-    alerts.forEach((alert) => console.log(`  ${alert.alertType}: ${alert.message}`));
+    alerts.forEach((alert) =>
+      console.log(`  ${alert.alertType}: ${alert.message}`),
+    );
   } catch (err) {
     console.error(`${prefix} -> falha de rede: ${err.message}`);
   }

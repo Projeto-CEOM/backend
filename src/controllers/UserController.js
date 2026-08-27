@@ -5,8 +5,13 @@ const { requireFields } = require("../utils/requiredFields");
 const { parsePagination, paginated } = require("../utils/pagination");
 const { toBigInt } = require("../utils/parseQuery");
 const { buildAccount, parseAccount } = require("../utils/tenantSlug");
-const { DEFAULT_ROLE, isValidRole, canManageRole, creatableRoles } =
-  require("../utils/roles");
+const {
+  DEFAULT_ROLE,
+  isValidRole,
+  canManageRole,
+  creatableRoles,
+  USER_MANAGER_ROLES,
+} = require("../utils/roles");
 const { SALT_ROUNDS } = require("../services/TenantService");
 
 const MIN_PASSWORD_LENGTH = 6;
@@ -114,7 +119,9 @@ async function create(req, res) {
   } catch (err) {
     if (err.code === "P2002") {
       const field = err.meta?.target?.includes("email") ? "email" : "account";
-      return res.status(409).json({ error: `Já existe um usuário com esse ${field}` });
+      return res
+        .status(409)
+        .json({ error: `Já existe um usuário com esse ${field}` });
     }
     return handleError(res, err);
   }
@@ -206,10 +213,20 @@ async function update(req, res) {
 
     const { name, email, permissions, password, role } = req.body;
     const data = {};
+    const isManager = USER_MANAGER_ROLES.includes(req.user.role);
 
     if (name !== undefined) data.name = name;
     if (email !== undefined) data.email = email || null;
-    if (permissions !== undefined) data.permissions = permissions || null;
+
+    if (permissions !== undefined) {
+      if (!isManager) {
+        return res
+          .status(403)
+          .json({ error: "Somente admin ou owner alteram permissions" });
+      }
+
+      data.permissions = permissions || null;
+    }
 
     if (password !== undefined) {
       if (String(password).length < MIN_PASSWORD_LENGTH) {
@@ -241,7 +258,9 @@ async function update(req, res) {
     res.json(serialize(user));
   } catch (err) {
     if (err.code === "P2002") {
-      return res.status(409).json({ error: "Já existe um usuário com esse email" });
+      return res
+        .status(409)
+        .json({ error: "Já existe um usuário com esse email" });
     }
     if (err.code === "P2025") {
       return res.status(404).json({ error: "Usuário não encontrado" });

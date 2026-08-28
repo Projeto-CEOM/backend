@@ -7,6 +7,7 @@ const { USER_MANAGER_ROLES } = require("../utils/roles");
 
 router.post("/", requireRole(...USER_MANAGER_ROLES), userController.create);
 router.get("/", requireRole(...USER_MANAGER_ROLES), userController.findAll);
+router.post("/telegram-verification", userController.generateTelegramVerificationLink);
 
 router.get(
   "/:id",

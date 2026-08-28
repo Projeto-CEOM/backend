@@ -5,6 +5,7 @@ const { requireFields } = require("../utils/requiredFields");
 const { parsePagination, paginated } = require("../utils/pagination");
 const { toBigInt } = require("../utils/parseQuery");
 const { buildAccount, parseAccount } = require("../utils/tenantSlug");
+const { generateVerificationCode } = require("../utils/telegramVerification");
 const {
   DEFAULT_ROLE,
   isValidRole,
@@ -43,6 +44,20 @@ function denyManagement(req, target) {
   }
 
   return null;
+}
+
+async function generateTelegramVerificationLink(req, res){
+  try {
+    
+    const userId = req.user.id;
+    const token = generateVerificationCode(userId);
+
+    const botUsername = process.env.TELEGRAM_BOT_USERNAME;
+    const link = `https://t.me/${botUsername}?start=${token}`;
+    return res.status(200).json({link});
+  } catch (err) {
+
+}
 }
 
 // Aceita "maria" ou "maria@<schema>"; devolve o account completo do tenant atual.
@@ -305,4 +320,4 @@ async function remove(req, res) {
   }
 }
 
-module.exports = { create, findAll, findById, update, remove };
+module.exports = { create, findAll, findById, update, remove, generateTelegramVerificationLink };

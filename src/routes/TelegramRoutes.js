@@ -15,6 +15,6 @@ router.put("/:id", canWrite, telegramContactController.update);
 router.delete("/:id", canWrite, telegramContactController.remove);
 
 router.post("/:id/rooms", canWrite, telegramContactController.linkRoom);
-router.delete("/:id/rooms/:roomId", canWrite, telegramContactController.unlinkRoom);
+router.delete("/:id/rooms", canWrite, telegramContactController.unlinkRoom);
 
 module.exports = router;

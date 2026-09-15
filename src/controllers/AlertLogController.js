@@ -33,10 +33,10 @@ function serialize(alert) {
 async function findAll(req, res) {
   try {
     const { roomId, sensorId, type, alertType, from, to } = req.query;
-
     const paging = parsePagination(res, req.query, {
       sortable: SORTABLE,
       defaultSortBy: "triggeredAt",
+      maxPageSize: 20000,
     });
     if (!paging) return;
 

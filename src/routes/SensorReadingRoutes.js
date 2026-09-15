@@ -15,6 +15,13 @@ router.post(
   sensorReadingController.create,
 );
 
+router.get(
+  "/summary",
+  authMiddleware,
+  tenantContext,
+  sensorReadingController.summary,
+);
+
 router.get("/", authMiddleware, tenantContext, sensorReadingController.findAll);
 
 module.exports = router;

@@ -19,12 +19,7 @@
     "securityScheme": {},
     "gateway": [],
     "language": "pt-BR",
-    "apiStatuses": [
-      "developing",
-      "testing",
-      "released",
-      "deprecated"
-    ],
+    "apiStatuses": ["developing", "testing", "released", "deprecated"],
     "mockSettings": {},
     "preProcessors": [],
     "postProcessors": [],
@@ -169,11 +164,7 @@
                           "description": ""
                         }
                       },
-                      "x-apidog-orders": [
-                        "status",
-                        "uptime",
-                        "timestamp"
-                      ]
+                      "x-apidog-orders": ["status", "uptime", "timestamp"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -299,9 +290,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -405,10 +394,7 @@
                               "description": "nome"
                             },
                             "email": {
-                              "type": [
-                                "string",
-                                "null"
-                              ],
+                              "type": ["string", "null"],
                               "description": "e-mail (opcional)"
                             },
                             "role": {
@@ -431,11 +417,7 @@
                                   "description": "nome do tenant"
                                 }
                               },
-                              "x-apidog-orders": [
-                                "id",
-                                "schema",
-                                "name"
-                              ]
+                              "x-apidog-orders": ["id", "schema", "name"]
                             }
                           },
                           "x-apidog-orders": [
@@ -448,10 +430,7 @@
                           ]
                         }
                       },
-                      "x-apidog-orders": [
-                        "token",
-                        "user"
-                      ]
+                      "x-apidog-orders": ["token", "user"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -471,9 +450,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -493,9 +470,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -544,14 +519,8 @@
                         "description": "senha do usuário"
                       }
                     },
-                    "x-apidog-orders": [
-                      "account",
-                      "password"
-                    ],
-                    "required": [
-                      "account",
-                      "password"
-                    ]
+                    "x-apidog-orders": ["account", "password"],
+                    "required": ["account", "password"]
                   },
                   "examples": [
                     {
@@ -667,10 +636,7 @@
                           "description": "nome"
                         },
                         "email": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
+                          "type": ["string", "null"],
                           "description": "e-mail (opcional)"
                         },
                         "role": {
@@ -693,11 +659,7 @@
                               "description": "nome do tenant"
                             }
                           },
-                          "x-apidog-orders": [
-                            "id",
-                            "schema",
-                            "name"
-                          ]
+                          "x-apidog-orders": ["id", "schema", "name"]
                         }
                       },
                       "x-apidog-orders": [
@@ -727,9 +689,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -898,12 +858,7 @@
                                 "description": ""
                               }
                             },
-                            "x-apidog-orders": [
-                              "id",
-                              "account",
-                              "name",
-                              "role"
-                            ]
+                            "x-apidog-orders": ["id", "account", "name", "role"]
                           }
                         }
                       },
@@ -934,9 +889,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -956,9 +909,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -978,9 +929,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -1000,9 +949,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -1022,9 +969,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -1111,12 +1056,7 @@
                       "account",
                       "password"
                     ],
-                    "required": [
-                      "schema",
-                      "name",
-                      "account",
-                      "password"
-                    ]
+                    "required": ["schema", "name", "account", "password"]
                   },
                   "examples": [
                     {
@@ -1307,10 +1247,7 @@
                               "description": "total de páginas"
                             },
                             "sortBy": {
-                              "type": [
-                                "string",
-                                "null"
-                              ],
+                              "type": ["string", "null"],
                               "description": "campo usado na ordenação"
                             },
                             "sortOrder": {
@@ -1328,10 +1265,7 @@
                           ]
                         }
                       },
-                      "x-apidog-orders": [
-                        "data",
-                        "meta"
-                      ]
+                      "x-apidog-orders": ["data", "meta"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -1351,9 +1285,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -1373,9 +1305,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -1543,12 +1473,7 @@
                                 "description": ""
                               }
                             },
-                            "x-apidog-orders": [
-                              "id",
-                              "account",
-                              "name",
-                              "role"
-                            ]
+                            "x-apidog-orders": ["id", "account", "name", "role"]
                           }
                         }
                       },
@@ -1580,9 +1505,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -1602,9 +1525,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -1624,9 +1545,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -1803,9 +1722,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -1825,9 +1742,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -1847,9 +1762,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -1869,9 +1782,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -1932,12 +1843,8 @@
                         "description": "novo nome de exibição"
                       }
                     },
-                    "x-apidog-orders": [
-                      "name"
-                    ],
-                    "required": [
-                      "name"
-                    ]
+                    "x-apidog-orders": ["name"],
+                    "required": ["name"]
                   },
                   "examples": [
                     {
@@ -2044,9 +1951,7 @@
                           "description": ""
                         }
                       },
-                      "x-apidog-orders": [
-                        "message"
-                      ]
+                      "x-apidog-orders": ["message"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -2066,9 +1971,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -2088,9 +1991,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -2110,9 +2011,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -2132,9 +2031,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -2319,9 +2216,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -2341,9 +2236,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -2363,9 +2256,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -2535,17 +2426,11 @@
                           "description": "nome"
                         },
                         "email": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
+                          "type": ["string", "null"],
                           "description": "e-mail, opcional e único"
                         },
                         "permissions": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
+                          "type": ["string", "null"],
                           "description": "campo livre herdado do modelo antigo"
                         },
                         "role": {
@@ -2586,9 +2471,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -2608,9 +2491,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -2630,9 +2511,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -2652,9 +2531,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -2743,11 +2620,7 @@
                       "email",
                       "permissions"
                     ],
-                    "required": [
-                      "account",
-                      "name",
-                      "password"
-                    ]
+                    "required": ["account", "name", "password"]
                   },
                   "examples": [
                     {
@@ -2920,17 +2793,11 @@
                                 "description": "nome"
                               },
                               "email": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ],
+                                "type": ["string", "null"],
                                 "description": "e-mail, opcional e único"
                               },
                               "permissions": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ],
+                                "type": ["string", "null"],
                                 "description": "campo livre herdado do modelo antigo"
                               },
                               "role": {
@@ -2974,10 +2841,7 @@
                               "description": "total de páginas"
                             },
                             "sortBy": {
-                              "type": [
-                                "string",
-                                "null"
-                              ],
+                              "type": ["string", "null"],
                               "description": "campo usado na ordenação"
                             },
                             "sortOrder": {
@@ -2995,10 +2859,7 @@
                           ]
                         }
                       },
-                      "x-apidog-orders": [
-                        "data",
-                        "meta"
-                      ]
+                      "x-apidog-orders": ["data", "meta"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -3018,9 +2879,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -3040,9 +2899,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -3191,17 +3048,11 @@
                           "description": "nome"
                         },
                         "email": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
+                          "type": ["string", "null"],
                           "description": "e-mail, opcional e único"
                         },
                         "permissions": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
+                          "type": ["string", "null"],
                           "description": "campo livre herdado do modelo antigo"
                         },
                         "role": {
@@ -3242,9 +3093,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -3264,9 +3113,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -3286,9 +3133,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -3445,17 +3290,11 @@
                           "description": "nome"
                         },
                         "email": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
+                          "type": ["string", "null"],
                           "description": "e-mail, opcional e único"
                         },
                         "permissions": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
+                          "type": ["string", "null"],
                           "description": "campo livre herdado do modelo antigo"
                         },
                         "role": {
@@ -3496,9 +3335,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -3518,9 +3355,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -3540,9 +3375,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -3562,9 +3395,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -3754,9 +3585,7 @@
                           "description": ""
                         }
                       },
-                      "x-apidog-orders": [
-                        "message"
-                      ]
+                      "x-apidog-orders": ["message"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -3776,9 +3605,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -3798,9 +3625,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -3820,9 +3645,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -3842,9 +3665,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -4027,10 +3848,7 @@
                           "description": "nome da sala"
                         },
                         "description": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
+                          "type": ["string", "null"],
                           "description": "descrição do ambiente"
                         },
                         "createdAt": {
@@ -4038,31 +3856,19 @@
                           "description": "data de cadastro"
                         },
                         "tempMin": {
-                          "type": [
-                            "number",
-                            "null"
-                          ],
+                          "type": ["number", "null"],
                           "description": "limite mínimo de temperatura"
                         },
                         "tempMax": {
-                          "type": [
-                            "number",
-                            "null"
-                          ],
+                          "type": ["number", "null"],
                           "description": "limite máximo de temperatura"
                         },
                         "humidityMin": {
-                          "type": [
-                            "number",
-                            "null"
-                          ],
+                          "type": ["number", "null"],
                           "description": "limite mínimo de umidade"
                         },
                         "humidityMax": {
-                          "type": [
-                            "number",
-                            "null"
-                          ],
+                          "type": ["number", "null"],
                           "description": "limite máximo de umidade"
                         }
                       },
@@ -4095,9 +3901,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -4117,9 +3921,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -4139,9 +3941,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -4214,9 +4014,7 @@
                         "description": "limite máximo de umidade (%)"
                       }
                     },
-                    "required": [
-                      "name"
-                    ],
+                    "required": ["name"],
                     "x-apidog-orders": [
                       "name",
                       "description",
@@ -4379,10 +4177,7 @@
                                 "description": "nome da sala"
                               },
                               "description": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ],
+                                "type": ["string", "null"],
                                 "description": "descrição do ambiente"
                               },
                               "createdAt": {
@@ -4390,31 +4185,19 @@
                                 "description": "data de cadastro"
                               },
                               "tempMin": {
-                                "type": [
-                                  "number",
-                                  "null"
-                                ],
+                                "type": ["number", "null"],
                                 "description": "limite mínimo de temperatura"
                               },
                               "tempMax": {
-                                "type": [
-                                  "number",
-                                  "null"
-                                ],
+                                "type": ["number", "null"],
                                 "description": "limite máximo de temperatura"
                               },
                               "humidityMin": {
-                                "type": [
-                                  "number",
-                                  "null"
-                                ],
+                                "type": ["number", "null"],
                                 "description": "limite mínimo de umidade"
                               },
                               "humidityMax": {
-                                "type": [
-                                  "number",
-                                  "null"
-                                ],
+                                "type": ["number", "null"],
                                 "description": "limite máximo de umidade"
                               }
                             },
@@ -4450,10 +4233,7 @@
                               "description": "total de páginas"
                             },
                             "sortBy": {
-                              "type": [
-                                "string",
-                                "null"
-                              ],
+                              "type": ["string", "null"],
                               "description": "campo usado na ordenação"
                             },
                             "sortOrder": {
@@ -4471,10 +4251,7 @@
                           ]
                         }
                       },
-                      "x-apidog-orders": [
-                        "data",
-                        "meta"
-                      ]
+                      "x-apidog-orders": ["data", "meta"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -4494,9 +4271,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -4628,10 +4403,7 @@
                           "description": "nome da sala"
                         },
                         "description": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
+                          "type": ["string", "null"],
                           "description": "descrição do ambiente"
                         },
                         "createdAt": {
@@ -4639,31 +4411,19 @@
                           "description": "data de cadastro"
                         },
                         "tempMin": {
-                          "type": [
-                            "number",
-                            "null"
-                          ],
+                          "type": ["number", "null"],
                           "description": "limite mínimo de temperatura"
                         },
                         "tempMax": {
-                          "type": [
-                            "number",
-                            "null"
-                          ],
+                          "type": ["number", "null"],
                           "description": "limite máximo de temperatura"
                         },
                         "humidityMin": {
-                          "type": [
-                            "number",
-                            "null"
-                          ],
+                          "type": ["number", "null"],
                           "description": "limite mínimo de umidade"
                         },
                         "humidityMax": {
-                          "type": [
-                            "number",
-                            "null"
-                          ],
+                          "type": ["number", "null"],
                           "description": "limite máximo de umidade"
                         }
                       },
@@ -4696,9 +4456,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -4718,9 +4476,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -4860,10 +4616,7 @@
                           "description": "nome da sala"
                         },
                         "description": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
+                          "type": ["string", "null"],
                           "description": "descrição do ambiente"
                         },
                         "createdAt": {
@@ -4871,31 +4624,19 @@
                           "description": "data de cadastro"
                         },
                         "tempMin": {
-                          "type": [
-                            "number",
-                            "null"
-                          ],
+                          "type": ["number", "null"],
                           "description": "limite mínimo de temperatura"
                         },
                         "tempMax": {
-                          "type": [
-                            "number",
-                            "null"
-                          ],
+                          "type": ["number", "null"],
                           "description": "limite máximo de temperatura"
                         },
                         "humidityMin": {
-                          "type": [
-                            "number",
-                            "null"
-                          ],
+                          "type": ["number", "null"],
                           "description": "limite mínimo de umidade"
                         },
                         "humidityMax": {
-                          "type": [
-                            "number",
-                            "null"
-                          ],
+                          "type": ["number", "null"],
                           "description": "limite máximo de umidade"
                         }
                       },
@@ -4928,9 +4669,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -4950,9 +4689,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -4972,9 +4709,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -5047,9 +4782,7 @@
                         "description": "limite máximo de umidade (%)"
                       }
                     },
-                    "required": [
-                      "name"
-                    ],
+                    "required": ["name"],
                     "x-apidog-orders": [
                       "name",
                       "description",
@@ -5162,9 +4895,7 @@
                           "description": ""
                         }
                       },
-                      "x-apidog-orders": [
-                        "message"
-                      ]
+                      "x-apidog-orders": ["message"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -5184,9 +4915,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -5206,9 +4935,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -5228,9 +4955,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -5401,24 +5126,15 @@
                           "description": "id do sensor"
                         },
                         "identifier": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
+                          "type": ["string", "null"],
                           "description": "identificador gravado no dispositivo"
                         },
                         "roomId": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
+                          "type": ["string", "null"],
                           "description": "id da sala vinculada"
                         },
                         "roomName": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
+                          "type": ["string", "null"],
                           "description": "nome da sala vinculada"
                         },
                         "createdAt": {
@@ -5426,31 +5142,19 @@
                           "description": "data de cadastro"
                         },
                         "tempMin": {
-                          "type": [
-                            "number",
-                            "null"
-                          ],
+                          "type": ["number", "null"],
                           "description": "limite efetivo (do sensor ou herdado da sala)"
                         },
                         "tempMax": {
-                          "type": [
-                            "number",
-                            "null"
-                          ],
+                          "type": ["number", "null"],
                           "description": ""
                         },
                         "humidityMin": {
-                          "type": [
-                            "number",
-                            "null"
-                          ],
+                          "type": ["number", "null"],
                           "description": ""
                         },
                         "humidityMax": {
-                          "type": [
-                            "number",
-                            "null"
-                          ],
+                          "type": ["number", "null"],
                           "description": ""
                         }
                       },
@@ -5484,9 +5188,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -5506,9 +5208,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -5528,9 +5228,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -5550,9 +5248,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -5572,9 +5268,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -5663,10 +5357,7 @@
                         "description": ""
                       }
                     },
-                    "required": [
-                      "name",
-                      "roomId"
-                    ],
+                    "required": ["name", "roomId"],
                     "x-apidog-orders": [
                       "name",
                       "roomId",
@@ -5835,24 +5526,15 @@
                                 "description": "id do sensor"
                               },
                               "identifier": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ],
+                                "type": ["string", "null"],
                                 "description": "identificador gravado no dispositivo"
                               },
                               "roomId": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ],
+                                "type": ["string", "null"],
                                 "description": "id da sala vinculada"
                               },
                               "roomName": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ],
+                                "type": ["string", "null"],
                                 "description": "nome da sala vinculada"
                               },
                               "createdAt": {
@@ -5860,31 +5542,19 @@
                                 "description": "data de cadastro"
                               },
                               "tempMin": {
-                                "type": [
-                                  "number",
-                                  "null"
-                                ],
+                                "type": ["number", "null"],
                                 "description": "limite efetivo (do sensor ou herdado da sala)"
                               },
                               "tempMax": {
-                                "type": [
-                                  "number",
-                                  "null"
-                                ],
+                                "type": ["number", "null"],
                                 "description": ""
                               },
                               "humidityMin": {
-                                "type": [
-                                  "number",
-                                  "null"
-                                ],
+                                "type": ["number", "null"],
                                 "description": ""
                               },
                               "humidityMax": {
-                                "type": [
-                                  "number",
-                                  "null"
-                                ],
+                                "type": ["number", "null"],
                                 "description": ""
                               }
                             },
@@ -5921,10 +5591,7 @@
                               "description": "total de páginas"
                             },
                             "sortBy": {
-                              "type": [
-                                "string",
-                                "null"
-                              ],
+                              "type": ["string", "null"],
                               "description": "campo usado na ordenação"
                             },
                             "sortOrder": {
@@ -5942,10 +5609,7 @@
                           ]
                         }
                       },
-                      "x-apidog-orders": [
-                        "data",
-                        "meta"
-                      ]
+                      "x-apidog-orders": ["data", "meta"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -5965,9 +5629,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -6095,24 +5757,15 @@
                           "description": "id do sensor"
                         },
                         "identifier": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
+                          "type": ["string", "null"],
                           "description": "identificador gravado no dispositivo"
                         },
                         "roomId": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
+                          "type": ["string", "null"],
                           "description": "id da sala vinculada"
                         },
                         "roomName": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
+                          "type": ["string", "null"],
                           "description": "nome da sala vinculada"
                         },
                         "createdAt": {
@@ -6120,31 +5773,19 @@
                           "description": "data de cadastro"
                         },
                         "tempMin": {
-                          "type": [
-                            "number",
-                            "null"
-                          ],
+                          "type": ["number", "null"],
                           "description": "limite efetivo (do sensor ou herdado da sala)"
                         },
                         "tempMax": {
-                          "type": [
-                            "number",
-                            "null"
-                          ],
+                          "type": ["number", "null"],
                           "description": ""
                         },
                         "humidityMin": {
-                          "type": [
-                            "number",
-                            "null"
-                          ],
+                          "type": ["number", "null"],
                           "description": ""
                         },
                         "humidityMax": {
-                          "type": [
-                            "number",
-                            "null"
-                          ],
+                          "type": ["number", "null"],
                           "description": ""
                         }
                       },
@@ -6178,9 +5819,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -6200,9 +5839,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -6384,24 +6021,15 @@
                                 "description": "id do sensor"
                               },
                               "identifier": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ],
+                                "type": ["string", "null"],
                                 "description": "identificador gravado no dispositivo"
                               },
                               "roomId": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ],
+                                "type": ["string", "null"],
                                 "description": "id da sala vinculada"
                               },
                               "roomName": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ],
+                                "type": ["string", "null"],
                                 "description": "nome da sala vinculada"
                               },
                               "createdAt": {
@@ -6409,31 +6037,19 @@
                                 "description": "data de cadastro"
                               },
                               "tempMin": {
-                                "type": [
-                                  "number",
-                                  "null"
-                                ],
+                                "type": ["number", "null"],
                                 "description": "limite efetivo (do sensor ou herdado da sala)"
                               },
                               "tempMax": {
-                                "type": [
-                                  "number",
-                                  "null"
-                                ],
+                                "type": ["number", "null"],
                                 "description": ""
                               },
                               "humidityMin": {
-                                "type": [
-                                  "number",
-                                  "null"
-                                ],
+                                "type": ["number", "null"],
                                 "description": ""
                               },
                               "humidityMax": {
-                                "type": [
-                                  "number",
-                                  "null"
-                                ],
+                                "type": ["number", "null"],
                                 "description": ""
                               }
                             },
@@ -6470,10 +6086,7 @@
                               "description": "total de páginas"
                             },
                             "sortBy": {
-                              "type": [
-                                "string",
-                                "null"
-                              ],
+                              "type": ["string", "null"],
                               "description": "campo usado na ordenação"
                             },
                             "sortOrder": {
@@ -6491,10 +6104,7 @@
                           ]
                         }
                       },
-                      "x-apidog-orders": [
-                        "data",
-                        "meta"
-                      ]
+                      "x-apidog-orders": ["data", "meta"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -6514,9 +6124,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -6536,9 +6144,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -6674,24 +6280,15 @@
                           "description": "id do sensor"
                         },
                         "identifier": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
+                          "type": ["string", "null"],
                           "description": "identificador gravado no dispositivo"
                         },
                         "roomId": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
+                          "type": ["string", "null"],
                           "description": "id da sala vinculada"
                         },
                         "roomName": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
+                          "type": ["string", "null"],
                           "description": "nome da sala vinculada"
                         },
                         "createdAt": {
@@ -6699,31 +6296,19 @@
                           "description": "data de cadastro"
                         },
                         "tempMin": {
-                          "type": [
-                            "number",
-                            "null"
-                          ],
+                          "type": ["number", "null"],
                           "description": "limite efetivo (do sensor ou herdado da sala)"
                         },
                         "tempMax": {
-                          "type": [
-                            "number",
-                            "null"
-                          ],
+                          "type": ["number", "null"],
                           "description": ""
                         },
                         "humidityMin": {
-                          "type": [
-                            "number",
-                            "null"
-                          ],
+                          "type": ["number", "null"],
                           "description": ""
                         },
                         "humidityMax": {
-                          "type": [
-                            "number",
-                            "null"
-                          ],
+                          "type": ["number", "null"],
                           "description": ""
                         }
                       },
@@ -6757,9 +6342,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -6779,9 +6362,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -6801,9 +6382,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -6823,9 +6402,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -6906,10 +6483,7 @@
                         "description": ""
                       }
                     },
-                    "required": [
-                      "name",
-                      "roomId"
-                    ],
+                    "required": ["name", "roomId"],
                     "x-apidog-orders": [
                       "name",
                       "roomId",
@@ -7022,9 +6596,7 @@
                           "description": ""
                         }
                       },
-                      "x-apidog-orders": [
-                        "message"
-                      ]
+                      "x-apidog-orders": ["message"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -7044,9 +6616,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -7066,9 +6636,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -7088,9 +6656,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -7255,45 +6821,27 @@
                           "description": ""
                         },
                         "sensorIdentifier": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
+                          "type": ["string", "null"],
                           "description": ""
                         },
                         "roomId": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
+                          "type": ["string", "null"],
                           "description": ""
                         },
                         "roomName": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
+                          "type": ["string", "null"],
                           "description": ""
                         },
                         "tempValue": {
-                          "type": [
-                            "number",
-                            "null"
-                          ],
+                          "type": ["number", "null"],
                           "description": "temperatura em °C"
                         },
                         "humValue": {
-                          "type": [
-                            "number",
-                            "null"
-                          ],
+                          "type": ["number", "null"],
                           "description": "umidade em %"
                         },
                         "co2Value": {
-                          "type": [
-                            "number",
-                            "null"
-                          ],
+                          "type": ["number", "null"],
                           "description": "CO2 em ppm"
                         },
                         "recordedAt": {
@@ -7315,17 +6863,11 @@
                                 "description": ""
                               },
                               "value": {
-                                "type": [
-                                  "number",
-                                  "null"
-                                ],
+                                "type": ["number", "null"],
                                 "description": ""
                               },
                               "message": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ],
+                                "type": ["string", "null"],
                                 "description": ""
                               },
                               "triggeredAt": {
@@ -7374,9 +6916,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -7396,9 +6936,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -7418,9 +6956,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -7440,9 +6976,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -7462,9 +6996,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -7484,9 +7016,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -7506,9 +7036,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -7815,45 +7343,27 @@
                                 "description": ""
                               },
                               "sensorIdentifier": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ],
+                                "type": ["string", "null"],
                                 "description": ""
                               },
                               "roomId": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ],
+                                "type": ["string", "null"],
                                 "description": ""
                               },
                               "roomName": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ],
+                                "type": ["string", "null"],
                                 "description": ""
                               },
                               "tempValue": {
-                                "type": [
-                                  "number",
-                                  "null"
-                                ],
+                                "type": ["number", "null"],
                                 "description": "temperatura em °C"
                               },
                               "humValue": {
-                                "type": [
-                                  "number",
-                                  "null"
-                                ],
+                                "type": ["number", "null"],
                                 "description": "umidade em %"
                               },
                               "co2Value": {
-                                "type": [
-                                  "number",
-                                  "null"
-                                ],
+                                "type": ["number", "null"],
                                 "description": "CO2 em ppm"
                               },
                               "recordedAt": {
@@ -7894,10 +7404,7 @@
                               "description": "total de páginas"
                             },
                             "sortBy": {
-                              "type": [
-                                "string",
-                                "null"
-                              ],
+                              "type": ["string", "null"],
                               "description": "campo usado na ordenação"
                             },
                             "sortOrder": {
@@ -7915,10 +7422,7 @@
                           ]
                         }
                       },
-                      "x-apidog-orders": [
-                        "data",
-                        "meta"
-                      ]
+                      "x-apidog-orders": ["data", "meta"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -7938,9 +7442,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -7960,9 +7462,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -8031,6 +7531,279 @@
                 "postProcessors": [],
                 "inheritPostProcessors": {},
                 "inheritPreProcessors": {}
+              }
+            },
+            {
+              "name": "Resumo agregado de leituras",
+              "api": {
+                "method": "get",
+                "path": "/readings/summary",
+                "parameters": {
+                  "path": [],
+                  "cookie": [],
+                  "header": [],
+                  "query": [
+                    {
+                      "name": "from",
+                      "required": false,
+                      "type": "string",
+                      "example": "2026-08-01",
+                      "description": "ISO. Padrao: to menos 30 dias"
+                    },
+                    {
+                      "name": "to",
+                      "required": false,
+                      "type": "string",
+                      "example": "2026-09-09",
+                      "description": "ISO. Padrao: agora"
+                    },
+                    {
+                      "name": "roomId",
+                      "required": false,
+                      "type": "string",
+                      "example": "15",
+                      "description": "Filtra por sala"
+                    },
+                    {
+                      "name": "sensorId",
+                      "required": false,
+                      "type": "string",
+                      "example": "7",
+                      "description": "Filtra por sensor"
+                    },
+                    {
+                      "name": "granularity",
+                      "required": false,
+                      "type": "string",
+                      "example": "auto",
+                      "description": "hour | day | auto"
+                    },
+                    {
+                      "name": "timezone",
+                      "required": false,
+                      "type": "string",
+                      "example": "America/Sao_Paulo",
+                      "description": "IANA; padrao America/Sao_Paulo"
+                    }
+                  ]
+                },
+                "auth": {},
+                "securityScheme": {},
+                "commonParameters": {
+                  "query": [],
+                  "body": [],
+                  "cookie": [],
+                  "header": []
+                },
+                "responses": [
+                  {
+                    "id": "178600510",
+                    "code": 200,
+                    "name": "OK",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "description": ""
+                              },
+                              "sensorId": {
+                                "type": "string",
+                                "description": ""
+                              },
+                              "sensorIdentifier": {
+                                "type": ["string", "null"],
+                                "description": ""
+                              },
+                              "roomId": {
+                                "type": ["string", "null"],
+                                "description": ""
+                              },
+                              "roomName": {
+                                "type": ["string", "null"],
+                                "description": ""
+                              },
+                              "tempValue": {
+                                "type": ["number", "null"],
+                                "description": "temperatura em °C"
+                              },
+                              "humValue": {
+                                "type": ["number", "null"],
+                                "description": "umidade em %"
+                              },
+                              "co2Value": {
+                                "type": ["number", "null"],
+                                "description": "CO2 em ppm"
+                              },
+                              "recordedAt": {
+                                "type": "string",
+                                "description": "momento da leitura"
+                              }
+                            },
+                            "x-apidog-orders": [
+                              "id",
+                              "sensorId",
+                              "sensorIdentifier",
+                              "roomId",
+                              "roomName",
+                              "tempValue",
+                              "humValue",
+                              "co2Value",
+                              "recordedAt"
+                            ]
+                          }
+                        },
+                        "meta": {
+                          "type": "object",
+                          "properties": {
+                            "page": {
+                              "type": "integer",
+                              "description": "página atual"
+                            },
+                            "pageSize": {
+                              "type": "integer",
+                              "description": "itens por página"
+                            },
+                            "total": {
+                              "type": "integer",
+                              "description": "total de registros que casam com o filtro"
+                            },
+                            "totalPages": {
+                              "type": "integer",
+                              "description": "total de páginas"
+                            },
+                            "sortBy": {
+                              "type": ["string", "null"],
+                              "description": "campo usado na ordenação"
+                            },
+                            "sortOrder": {
+                              "type": "string",
+                              "description": "asc | desc"
+                            }
+                          },
+                          "x-apidog-orders": [
+                            "page",
+                            "pageSize",
+                            "total",
+                            "totalPages",
+                            "sortBy",
+                            "sortOrder"
+                          ]
+                        }
+                      },
+                      "x-apidog-orders": ["data", "meta"]
+                    },
+                    "itemSchema": {},
+                    "description": "",
+                    "contentType": "json",
+                    "mediaType": ""
+                  },
+                  {
+                    "id": "149359263",
+                    "code": 400,
+                    "name": "Filtro inválido",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "description": "mensagem de erro em pt-BR"
+                        }
+                      },
+                      "x-apidog-orders": ["error"]
+                    },
+                    "itemSchema": {},
+                    "description": "",
+                    "contentType": "json",
+                    "mediaType": ""
+                  },
+                  {
+                    "id": "500000020",
+                    "code": 401,
+                    "name": "Não autenticado",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "description": "mensagem de erro em pt-BR"
+                        }
+                      },
+                      "x-apidog-orders": ["error"]
+                    },
+                    "itemSchema": {},
+                    "description": "",
+                    "contentType": "json",
+                    "mediaType": ""
+                  }
+                ],
+                "responseExamples": [
+                  {
+                    "name": "OK",
+                    "data": "{\"data\": [{\"id\": \"42\", \"sensorId\": \"8\", \"sensorIdentifier\": \"ESP32-SALA-14\", \"roomId\": \"16\", \"roomName\": \"Sala 14\", \"tempValue\": 22.5, \"humValue\": 55, \"co2Value\": 600, \"recordedAt\": \"2026-08-18T21:16:10.962Z\"}], \"meta\": {\"page\": 1, \"pageSize\": 50, \"total\": 1, \"totalPages\": 1, \"sortBy\": \"recordedAt\", \"sortOrder\": \"desc\"}}",
+                    "responseId": "178600510",
+                    "description": "",
+                    "oasKey": "",
+                    "oasExtensions": ""
+                  },
+                  {
+                    "name": "Filtro inválido",
+                    "data": "{\"error\": \"sensorId inválido\"}",
+                    "responseId": "149359263",
+                    "description": "",
+                    "oasKey": "",
+                    "oasExtensions": ""
+                  },
+                  {
+                    "name": "Não autenticado",
+                    "data": "{\"error\": \"Token não fornecido\"}",
+                    "responseId": "500000020",
+                    "description": "",
+                    "oasKey": "",
+                    "oasExtensions": ""
+                  }
+                ],
+                "requestBody": {
+                  "type": "none",
+                  "parameters": [],
+                  "jsonSchema": {},
+                  "examples": [],
+                  "mediaType": "",
+                  "oasExtensions": "",
+                  "required": false,
+                  "additionalContentTypes": []
+                },
+                "description": "Agrega as leituras brutas no Postgres e devolve uma linha por sensor e periodo — sem teto de 1000 registros. E o que permite relatorio de qualquer janela.\n\nAlem da media, devolve count, sum, sumSq, min e max. Soma e soma dos quadrados sao combinaveis: com elas o front recalcula media e desvio de qualquer agrupamento (por sala, por periodo inteiro) sem precisar das leituras uma a uma. Mediana nao e combinavel e por isso nao existe aqui.\n\nSem `from`, assume os ultimos 30 dias. `granularity=auto` escolhe `hour` ate 14 dias de janela e `day` acima disso. `timezone` (padrao America/Sao_Paulo) define onde o balde e cortado — em granularity=day sem isso o dia quebraria as 21h no horario de Brasilia.\n\nResponde 400 quando a janela pedida gera mais de 5000 intervalos.",
+                "tags": [],
+                "status": "developing",
+                "serverId": "",
+                "operationId": "",
+                "sourceUrl": "",
+                "ordering": 12,
+                "customApiFields": "{}",
+                "advancedSettings": {
+                  "disabledSystemHeaders": {}
+                },
+                "mockScript": {},
+                "commonResponseStatus": {},
+                "responseChildren": [],
+                "visibility": "INHERITED",
+                "moduleId": 1419552,
+                "oasExtensions": "",
+                "type": "http",
+                "preProcessors": [],
+                "postProcessors": [],
+                "inheritPostProcessors": {},
+                "inheritPreProcessors": {},
+                "name": "Resumo agregado de leituras"
               }
             }
           ]
@@ -8245,24 +8018,15 @@
                                 "description": ""
                               },
                               "roomName": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ],
+                                "type": ["string", "null"],
                                 "description": ""
                               },
                               "sensorId": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ],
+                                "type": ["string", "null"],
                                 "description": ""
                               },
                               "sensorIdentifier": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ],
+                                "type": ["string", "null"],
                                 "description": ""
                               },
                               "alertType": {
@@ -8270,17 +8034,11 @@
                                 "description": "<tipo>_high | <tipo>_low | <tipo>_ok"
                               },
                               "value": {
-                                "type": [
-                                  "number",
-                                  "null"
-                                ],
+                                "type": ["number", "null"],
                                 "description": "valor que disparou o alerta"
                               },
                               "message": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ],
+                                "type": ["string", "null"],
                                 "description": "mensagem enviada ao Telegram"
                               },
                               "triggeredAt": {
@@ -8321,10 +8079,7 @@
                               "description": "total de páginas"
                             },
                             "sortBy": {
-                              "type": [
-                                "string",
-                                "null"
-                              ],
+                              "type": ["string", "null"],
                               "description": "campo usado na ordenação"
                             },
                             "sortOrder": {
@@ -8342,10 +8097,7 @@
                           ]
                         }
                       },
-                      "x-apidog-orders": [
-                        "data",
-                        "meta"
-                      ]
+                      "x-apidog-orders": ["data", "meta"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -8365,9 +8117,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -8387,9 +8137,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -8529,24 +8277,15 @@
                           "description": ""
                         },
                         "roomName": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
+                          "type": ["string", "null"],
                           "description": ""
                         },
                         "sensorId": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
+                          "type": ["string", "null"],
                           "description": ""
                         },
                         "sensorIdentifier": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
+                          "type": ["string", "null"],
                           "description": ""
                         },
                         "alertType": {
@@ -8554,17 +8293,11 @@
                           "description": "<tipo>_high | <tipo>_low | <tipo>_ok"
                         },
                         "value": {
-                          "type": [
-                            "number",
-                            "null"
-                          ],
+                          "type": ["number", "null"],
                           "description": "valor que disparou o alerta"
                         },
                         "message": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
+                          "type": ["string", "null"],
                           "description": "mensagem enviada ao Telegram"
                         },
                         "triggeredAt": {
@@ -8602,9 +8335,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -8624,9 +8355,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -8793,10 +8522,7 @@
                           "description": "chat id do grupo/canal"
                         },
                         "name": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
+                          "type": ["string", "null"],
                           "description": ""
                         },
                         "rooms": {
@@ -8814,19 +8540,11 @@
                                 "description": ""
                               }
                             },
-                            "x-apidog-orders": [
-                              "id",
-                              "name"
-                            ]
+                            "x-apidog-orders": ["id", "name"]
                           }
                         }
                       },
-                      "x-apidog-orders": [
-                        "id",
-                        "telegramId",
-                        "name",
-                        "rooms"
-                      ]
+                      "x-apidog-orders": ["id", "telegramId", "name", "rooms"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -8846,9 +8564,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -8868,9 +8584,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -8890,9 +8604,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -8912,9 +8624,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -8979,13 +8689,8 @@
                         "description": "apelido do canal"
                       }
                     },
-                    "required": [
-                      "telegramId"
-                    ],
-                    "x-apidog-orders": [
-                      "telegramId",
-                      "name"
-                    ]
+                    "required": ["telegramId"],
+                    "x-apidog-orders": ["telegramId", "name"]
                   },
                   "examples": [
                     {
@@ -9140,10 +8845,7 @@
                                 "description": "chat id do grupo/canal"
                               },
                               "name": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ],
+                                "type": ["string", "null"],
                                 "description": ""
                               },
                               "rooms": {
@@ -9161,10 +8863,7 @@
                                       "description": ""
                                     }
                                   },
-                                  "x-apidog-orders": [
-                                    "id",
-                                    "name"
-                                  ]
+                                  "x-apidog-orders": ["id", "name"]
                                 }
                               }
                             },
@@ -9196,10 +8895,7 @@
                               "description": "total de páginas"
                             },
                             "sortBy": {
-                              "type": [
-                                "string",
-                                "null"
-                              ],
+                              "type": ["string", "null"],
                               "description": "campo usado na ordenação"
                             },
                             "sortOrder": {
@@ -9217,10 +8913,7 @@
                           ]
                         }
                       },
-                      "x-apidog-orders": [
-                        "data",
-                        "meta"
-                      ]
+                      "x-apidog-orders": ["data", "meta"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -9240,9 +8933,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -9420,10 +9111,7 @@
                                 "description": "chat id do grupo/canal"
                               },
                               "name": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ],
+                                "type": ["string", "null"],
                                 "description": ""
                               },
                               "rooms": {
@@ -9441,10 +9129,7 @@
                                       "description": ""
                                     }
                                   },
-                                  "x-apidog-orders": [
-                                    "id",
-                                    "name"
-                                  ]
+                                  "x-apidog-orders": ["id", "name"]
                                 }
                               }
                             },
@@ -9476,10 +9161,7 @@
                               "description": "total de páginas"
                             },
                             "sortBy": {
-                              "type": [
-                                "string",
-                                "null"
-                              ],
+                              "type": ["string", "null"],
                               "description": "campo usado na ordenação"
                             },
                             "sortOrder": {
@@ -9497,10 +9179,7 @@
                           ]
                         }
                       },
-                      "x-apidog-orders": [
-                        "data",
-                        "meta"
-                      ]
+                      "x-apidog-orders": ["data", "meta"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -9520,9 +9199,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -9542,9 +9219,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -9684,10 +9359,7 @@
                           "description": "chat id do grupo/canal"
                         },
                         "name": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
+                          "type": ["string", "null"],
                           "description": ""
                         },
                         "rooms": {
@@ -9705,19 +9377,11 @@
                                 "description": ""
                               }
                             },
-                            "x-apidog-orders": [
-                              "id",
-                              "name"
-                            ]
+                            "x-apidog-orders": ["id", "name"]
                           }
                         }
                       },
-                      "x-apidog-orders": [
-                        "id",
-                        "telegramId",
-                        "name",
-                        "rooms"
-                      ]
+                      "x-apidog-orders": ["id", "telegramId", "name", "rooms"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -9737,9 +9401,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -9759,9 +9421,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -9901,10 +9561,7 @@
                           "description": "chat id do grupo/canal"
                         },
                         "name": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
+                          "type": ["string", "null"],
                           "description": ""
                         },
                         "rooms": {
@@ -9922,19 +9579,11 @@
                                 "description": ""
                               }
                             },
-                            "x-apidog-orders": [
-                              "id",
-                              "name"
-                            ]
+                            "x-apidog-orders": ["id", "name"]
                           }
                         }
                       },
-                      "x-apidog-orders": [
-                        "id",
-                        "telegramId",
-                        "name",
-                        "rooms"
-                      ]
+                      "x-apidog-orders": ["id", "telegramId", "name", "rooms"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -9954,9 +9603,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -9976,9 +9623,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -9998,9 +9643,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -10020,9 +9663,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -10087,10 +9728,7 @@
                         "description": ""
                       }
                     },
-                    "x-apidog-orders": [
-                      "telegramId",
-                      "name"
-                    ]
+                    "x-apidog-orders": ["telegramId", "name"]
                   },
                   "examples": [
                     {
@@ -10195,9 +9833,7 @@
                           "description": ""
                         }
                       },
-                      "x-apidog-orders": [
-                        "message"
-                      ]
+                      "x-apidog-orders": ["message"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -10217,9 +9853,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -10239,9 +9873,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -10261,9 +9893,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -10411,10 +10041,7 @@
                           "description": "chat id do grupo/canal"
                         },
                         "name": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
+                          "type": ["string", "null"],
                           "description": ""
                         },
                         "rooms": {
@@ -10432,19 +10059,11 @@
                                 "description": ""
                               }
                             },
-                            "x-apidog-orders": [
-                              "id",
-                              "name"
-                            ]
+                            "x-apidog-orders": ["id", "name"]
                           }
                         }
                       },
-                      "x-apidog-orders": [
-                        "id",
-                        "telegramId",
-                        "name",
-                        "rooms"
-                      ]
+                      "x-apidog-orders": ["id", "telegramId", "name", "rooms"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -10464,9 +10083,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -10486,9 +10103,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -10508,9 +10123,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -10530,9 +10143,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -10552,9 +10163,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -10623,12 +10232,8 @@
                         "description": "id da sala"
                       }
                     },
-                    "required": [
-                      "roomId"
-                    ],
-                    "x-apidog-orders": [
-                      "roomId"
-                    ]
+                    "required": ["roomId"],
+                    "x-apidog-orders": ["roomId"]
                   },
                   "examples": [
                     {
@@ -10742,9 +10347,7 @@
                           "description": ""
                         }
                       },
-                      "x-apidog-orders": [
-                        "message"
-                      ]
+                      "x-apidog-orders": ["message"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -10764,9 +10367,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -10786,9 +10387,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -10808,9 +10407,7 @@
                           "description": "mensagem de erro em pt-BR"
                         }
                       },
-                      "x-apidog-orders": [
-                        "error"
-                      ]
+                      "x-apidog-orders": ["error"]
                     },
                     "itemSchema": {},
                     "description": "",
@@ -10937,9 +10534,7 @@
     {
       "name": "Root",
       "children": [],
-      "ordering": [
-        "requestFolder.11110454"
-      ],
+      "ordering": ["requestFolder.11110454"],
       "items": []
     }
   ],

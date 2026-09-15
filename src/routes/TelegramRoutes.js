@@ -17,4 +17,6 @@ router.delete("/:id", canWrite, telegramContactController.remove);
 router.post("/:id/rooms", canWrite, telegramContactController.linkRoom);
 router.delete("/:id/rooms/:roomId", canWrite, telegramContactController.unlinkRoom);
 
+router.post("/create-group", canWrite, telegramContactController.createGroup);
+
 module.exports = router;

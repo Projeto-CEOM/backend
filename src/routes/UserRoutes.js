@@ -13,5 +13,6 @@ router.get("/", userController.findAll);
 router.get("/:id", userController.findById);
 router.put("/:id", userController.update);
 router.delete("/:id", userController.remove);
+router.post("/telegram/verify/start", userController.startTelegramVerification);
 
 module.exports = router;

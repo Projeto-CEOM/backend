@@ -5,6 +5,7 @@ const { requireFields } = require("../utils/requiredFields");
 const { parsePagination, paginated } = require("../utils/pagination");
 const { toBigInt } = require("../utils/parseQuery");
 const { buildAccount, parseAccount } = require("../utils/tenantSlug");
+const { createVerification } = require("../utils/telegramVerification");
 const { DEFAULT_ROLE, isValidRole, canManageRole, creatableRoles } =
   require("../utils/roles");
 const { SALT_ROUNDS } = require("../services/TenantService");
@@ -24,6 +25,8 @@ function serialize(user) {
     permissions: user.permissions,
     role: user.role,
     createdAt: user.createdAt,
+    phone: user.phone,
+    telegramVerified: user.telegramVerified,
   };
 }
 
@@ -39,6 +42,7 @@ function denyManagement(req, target) {
 
   return null;
 }
+
 
 // Aceita "maria" ou "maria@<schema>"; devolve o account completo do tenant atual.
 function resolveAccount(res, account, schema) {
@@ -204,12 +208,17 @@ async function update(req, res) {
     const denied = denyManagement(req, target);
     if (denied) return res.status(403).json({ error: denied });
 
-    const { name, email, permissions, password, role } = req.body;
+    const { name, email, permissions, password, role, phone } = req.body;
     const data = {};
 
     if (name !== undefined) data.name = name;
     if (email !== undefined) data.email = email || null;
     if (permissions !== undefined) data.permissions = permissions || null;
+
+    if (phone !== undefined && phone !== target.phone) {
+      data.phone = phone || null;
+      data.telegramVerified = false; // trocou telefone, precisa verificar de novo
+    }
 
     if (password !== undefined) {
       if (String(password).length < MIN_PASSWORD_LENGTH) {
@@ -286,4 +295,35 @@ async function remove(req, res) {
   }
 }
 
-module.exports = { create, findAll, findById, update, remove };
+/**
+ * POST /users/telegram/verify/start
+ * Gera o código e devolve o deep link do bot pro usuário logado se verificar.
+ */
+async function startTelegramVerification(req, res) {
+  try {
+    const user = await prisma.user.findFirst({
+      where: { id: req.user.id, tenantId: req.tenant.id },
+    });
+
+    if (!user?.phone) {
+      return res.status(400).json({ error: "Você precisa ter um telefone cadastrado" });
+    }
+
+    const code = createVerification(user.id);
+    const botUsername = process.env.TELEGRAM_BOT_USERNAME;
+    const link = `https://t.me/${botUsername}?start=${code}`;
+
+    res.status(200).json({ link });
+  } catch (err) {
+    return handleError(res, err);
+  }
+}
+
+module.exports = {
+  create,
+  findAll,
+  findById,
+  update,
+  remove,
+  startTelegramVerification,
+};

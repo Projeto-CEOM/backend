@@ -14,6 +14,8 @@ function serializeUser(user) {
     name: user.name,
     email: user.email,
     role: user.role,
+    phone: user.phone,
+    telegramVerified: user.telegramVerified,
     tenant: user.tenant
       ? {
           id: user.tenant.id.toString(),
@@ -66,6 +68,8 @@ async function login(req, res) {
         account: user.account,
         role: user.role,
         tenantId: user.tenantId.toString(),
+        telegramVerified: user.telegramVerified,
+        phone: user.phone,
         schema: user.tenant.schema,
       },
       process.env.JWT_SECRET,

@@ -34,7 +34,7 @@ model User {
   phone        String?  @db.VarChar(20)
   telegramVerified Boolean @default(false) @map("telegram_verified")
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
-
+  phone        String?  @map("phone") @db.VarChar(30)
   tenant       Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@index([tenantId])

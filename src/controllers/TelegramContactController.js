@@ -275,6 +275,7 @@ async function createGroup(req, res) {
       if (err.message === "PHONE_NOT_FOUND_ON_TELEGRAM") {
         return res.status(400).json({ error: "Seu telefone não tem uma conta ativa no Telegram" });
       }
+      
       return res.status(502).json({ error: "Falha ao criar grupo no Telegram" });
     }
     if (CARLOS_TELEGRAM_ID) {

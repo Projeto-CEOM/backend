@@ -45,7 +45,28 @@ async function createGroupAndSetup(groupName, requesterUsername) {
     throw new Error("TELEGRAM_BOT_USERNAME precisa estar configurado no .env");
   }
 
-  // 1. Cria o grupo
+  // 1. IMPORTAÇÃO TEMPORÁRIA DO CONTATO
+  // Isso força o Telegram a conhecer o número na conta do seu amigo
+  try {
+    console.log(`[Telegram] Importando contato temporário: ${requesterUsername}`);
+    await client.invoke(
+      new Api.contacts.ImportContacts({
+        contacts: [
+          new Api.InputPhoneContact({
+            clientId: BigInt(Math.floor(Math.random() * 10000000)),
+            phone: requesterUsername, // O número de telefone passado dinamicamente
+            firstName: "Temp",
+            lastName: "User-Ceom"
+          })
+        ]
+      })
+    );
+  } catch (importErr) {
+    console.error("[Telegram] Erro ao importar contato temporário:", importErr.message);
+    throw new Error("PHONE_NOT_FOUND_ON_TELEGRAM");
+  }
+
+  // 2. Cria o grupo
   const result = await client.invoke(
     new Api.channels.CreateChannel({
       title: groupName,
@@ -57,7 +78,7 @@ async function createGroupAndSetup(groupName, requesterUsername) {
   const createdChat = result.chats[0];
   const telegramChatId = `-100${createdChat.id.toString()}`;
 
-  // 2. Adiciona o Bot
+  // 3. Adiciona o Bot
   await client.invoke(
     new Api.channels.InviteToChannel({
       channel: createdChat,
@@ -65,7 +86,7 @@ async function createGroupAndSetup(groupName, requesterUsername) {
     })
   );
 
-  // 3. Promove o Bot a Admin
+  // 4. Promove o Bot a Admin
   await client.invoke(
     new Api.channels.EditAdmin({
       channel: createdChat,
@@ -83,7 +104,7 @@ async function createGroupAndSetup(groupName, requesterUsername) {
     })
   );
 
-  // 4. Adiciona quem fez o request
+  // 5. Adiciona quem fez o request (Agora o getEntity não vai falhar)
   const requesterUser = await client.getEntity(requesterUsername);
   await client.invoke(
     new Api.channels.InviteToChannel({
@@ -96,7 +117,7 @@ async function createGroupAndSetup(groupName, requesterUsername) {
   await client.invoke(
     new Api.channels.EditAdmin({
       channel: createdChat,
-      userId: requesterUser, // Passa o objeto do usuário ou o ID dele direto
+      userId: requesterUser, 
       adminRights: new Api.ChatAdminRights({
         changeInfo: true,
         postMessages: true,
@@ -108,19 +129,29 @@ async function createGroupAndSetup(groupName, requesterUsername) {
         addAdmins: true, // <--- OBRIGATÓRIO para o Telegram aceitar a transferência automática
         manageCall: true,
       }),
-      rank: "Dono", // Título personalizado que aparece no perfil dele no grupo
+      rank: "Dono", 
     })
   );
   await new Promise((resolve) => setTimeout(resolve, 10000));
 
-  // 5. Sai do grupo — a conta userbot só serve pra criar
+  // 6. LIMPEZA: Deleta o contato da agenda do seu amigo antes de sair do canal
+  try {
+    console.log(`[Telegram] Removendo contato temporário ID: ${requesterUser.id}`);
+    await client.invoke(
+      new Api.contacts.DeleteContacts({
+        id: [requesterUser.id]
+      })
+    );
+    console.log(`[Telegram] Contato ${requesterUsername} limpo da agenda com sucesso.`);
+  } catch (deleteErr) {
+    // Registra o erro se falhar a remoção, mas não quebra a resposta principal
+    console.error("[Telegram] Aviso: Falha ao deletar contato temporário da agenda:", deleteErr.message);
+  }
 
-  const saida = await client.invoke(
+  // 7. Sai do grupo — a conta userbot só serve pra criar
+  await client.invoke(
     new Api.channels.LeaveChannel({ channel: createdChat })
-  );
-
-  console.log("Saida: ", saida);
-  
+  );  
 
   return { telegramChatId, requesterTelegramId };
 }

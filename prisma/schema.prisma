@@ -31,7 +31,6 @@ model User {
   passwordHash String   @map("password_hash") @db.VarChar(255)
   permissions  String?  @db.VarChar(255)
   role         String   @default("viewer") @db.VarChar(20)
-  phone        String?  @db.VarChar(20)
   telegramVerified Boolean @default(false) @map("telegram_verified")
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
   phone        String?  @map("phone") @db.VarChar(30)

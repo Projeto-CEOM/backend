@@ -1,5 +1,6 @@
 const { prisma } = require("../services/ConnectDB");
 const { getTenantClient } = require("../services/TenantClient");
+const tenantMongo = require("../services/TenantMongo");
 const { handleError } = require("../utils/handleError");
 
 const API_KEY_HEADER = "x-api-key";
@@ -24,6 +25,7 @@ async function apiKeyContext(req, res, next) {
 
     req.tenant = { id: tenant.id, schema: tenant.schema, name: tenant.name };
     req.db = getTenantClient(tenant.schema);
+    req.mongo = tenantMongo.forTenant(tenant.id);
     req.apiKeyAuth = true;
 
     next();

@@ -18,23 +18,37 @@ Telegram** vinculados à sala. O front (React) consome esse backend para:
 - **Painel gráfico** — série do dia, resumo diário (média/mediana) e tabela por hora.
 - **Histórico de alertas** — listagem e filtro dos disparos.
 
-Hierarquia do domínio: `Room` (sala) → `Sensor` (dispositivo) → `SensorReading`
-(leitura). `Limit` pende de sala **ou** de sensor; `AlertLog` guarda o histórico
-de disparos; `TelegramContact` + `RoomTelegramContact` definem quem é notificado.
+Hierarquia do domínio: `Room` (sala) → `Sensor` (dispositivo) → leitura.
+`Limit` pende de sala **ou** de sensor; `TelegramContact` +
+`RoomTelegramContact` definem quem é notificado.
 
-**O sistema é multi-tenant por schema**: cada cliente tem um schema próprio no
-Postgres com a cópia inteira das tabelas de domínio. O schema `public` guarda só
-o que é global — `tenants` e `users`.
+**São dois bancos, com papéis separados:**
+
+- **Postgres** guarda o domínio — salas, sensores, limites, canais do Telegram,
+  configurações, tenants e usuários. É multi-tenant **por schema**: cada cliente
+  tem um schema com a cópia inteira das tabelas de domínio; o `public` guarda só
+  o que é global (`tenants` e `users`).
+- **Mongo** guarda as séries — as **leituras** (collection `logs`) e os
+  **alertas** (collection `alerts`). Aqui o multi-tenant é **por campo**: duas
+  collections compartilhadas por todos os tenants, com `tenantId` dentro de cada
+  documento. Ver §13.1.
 
 ## 2. Multi-tenancy — como funciona
 
 ```
+POSTGRES (domínio, isolado por schema)
 public                         empresa_x (schema do tenant)     ceom (outro tenant)
 ├── tenants                    ├── rooms                        ├── rooms
 ├── users  (tenant_id, account)├── sensors                      ├── sensors
-└── _prisma_migrations         ├── sensor_readings              ├── ...
-                               ├── ...                          └── _tenant_migrations
+└── _prisma_migrations         ├── limits                       ├── ...
+                               ├── configurations               └── _tenant_migrations
+                               ├── ...
                                └── _tenant_migrations
+
+MONGO (séries, isoladas por campo)
+ceom (um banco só)
+├── logs    { meta: { tenantId, sensorId, roomId }, recordedAt, tempValue, ... }
+└── alerts  { tenantId, roomId, sensorId, alertType, value, message, ... }
 ```
 
 - **Login é `usuario@tenant`** — `admin@ceom`, `joao@empresa_x`. O `account` é
@@ -53,6 +67,12 @@ public                         empresa_x (schema do tenant)     ceom (outro tena
 - **`req.db` é o client do tenant da requisição**, montado pelo middleware
   `TenantContext`. Controller de domínio **nunca** importa `prisma`: usa `req.db`.
   Services de domínio recebem `db` como primeiro argumento.
+- **`req.mongo` é o par disso para o Mongo** — `{ logs, alerts }`, os
+  repositories já presos ao `tenantId` da requisição (`TenantMongo.forTenant`).
+  Controller **nunca** fala com a collection direto: no Mongo o isolamento não
+  vem do banco (as collections são compartilhadas), vem do filtro que estes
+  repositories injetam em toda query. Usar a collection na mão é vazar dados de
+  um tenant no outro.
 - **Admin pode operar em outro tenant** mandando `X-Tenant: <slug>`. Qualquer
   outro papel tentando isso leva 403.
 - **Dispositivo autentica por api key**: cada tenant tem `api_key`; o ESP32 manda
@@ -81,8 +101,15 @@ outros tenants — é assim que o sistema cresce. O primeiro de todos vem do
 | HTTP | Express 5 + CORS |
 | ORM | Prisma 7 com driver adapter `@prisma/adapter-pg` |
 | DDL de tenant | `pg` cru (`getDdlPool`), porque DDL multi-statement não passa pelo Prisma |
-| Banco | PostgreSQL (Supabase em dev) |
+| Banco (domínio) | PostgreSQL (Supabase em dev) |
+| Banco (logs e alertas) | MongoDB 5.0+ (Atlas em dev), driver `mongodb` — sem ODM |
 | Auth | JWT (`jsonwebtoken`) + `bcrypt` |
+
+> **MongoDB 7.0+ é o recomendado.** A time series `logs` precisa de 5.0+, e o
+> `$dateTrunc` do `/readings/summary` também; mas apagar leituras por intervalo
+> de tempo (retenção) só funciona a partir do 7.0. Em Mongo que não suporte time
+> series, `MONGO_TIMESERIES=false` cria uma collection comum com o mesmo formato
+> de documento.
 
 > **Node 20.19+ / 22 é obrigatório para a CLI do Prisma 7.** Em Node 20.16 o
 > `npx prisma ...` quebra com `ERR_REQUIRE_ESM` em `@prisma/dev`. O servidor em si
@@ -91,7 +118,7 @@ outros tenants — é assim que o sistema cresce. O primeiro de todos vem do
 ## 4. Estrutura
 
 ```
-Server.js                       bootstrap: dotenv -> connectDB() -> app.listen
+Server.js                       bootstrap: dotenv -> Postgres -> Mongo -> app.listen
 src/App.js                      express, cors, json, monta /api
 src/routes/Index.js             agregador + ordem dos middlewares (auth -> tenant)
 src/controllers/                uma função por endpoint (validação + orquestração)
@@ -100,11 +127,15 @@ src/services/
   TenantClient.js               cache de PrismaClient por schema
   TenantSchemaService.js        CREATE SCHEMA + runner das tenant-migrations
   TenantService.js              criar tenant (schema + admin + owner), api key
+  MongoDB.js                    conexão do Mongo + criação das collections/índices
+  LogRepository.js              collection `logs`, com escopo de tenant
+  AlertRepository.js            collection `alerts`, com escopo de tenant
+  TenantMongo.js                forTenant(id) -> { logs, alerts }  (vira req.mongo)
   LimitService.js AlertService.js TelegramService.js   (recebem `db`)
 src/middlewares/
   AuthMiddleware                (arquivo sem extensão) valida o JWT
-  TenantContext.js              resolve o schema (JWT ou X-Tenant) -> req.db
-  ApiKeyMiddleware.js           x-api-key -> req.db; `apiKeyOr(...)` compõe as duas vias
+  TenantContext.js              resolve o tenant (JWT ou X-Tenant) -> req.db + req.mongo
+  ApiKeyMiddleware.js           x-api-key -> req.db + req.mongo; `apiKeyOr(...)` compõe as duas vias
   RequireRole.js                requireRole("admin", "owner", ...)
 src/utils/                      helpers puros (pagination, tenantSlug, roles, ...)
 src/generated/tenant/           client Prisma do domínio (gerado, gitignored)
@@ -114,8 +145,10 @@ prisma/tenant/schema.prisma     datamodel replicado em cada tenant
 prisma/tenant-migrations/       DDL versionado dos tenants (.sql aplicados por schema)
 scripts/seedBootstrap.js        cria o primeiro tenant + admin
 scripts/migrateTenants.js       aplica tenant-migrations pendentes em todos os tenants
+scripts/migrateLogsToMongo.js   copia sensor_readings/alert_logs do Postgres pro Mongo
 simulator/esp32Simulator.js     gerador de leituras fake (precisa de API_KEY)
 MIGRATE_TO_TENANT.sql           move os dados do public para o schema de um tenant
+DROP_LOGS_FROM_POSTGRES.sql     derruba as tabelas antigas de log (manual, pós-migração)
 ```
 
 ## 5. Convenções de código
@@ -126,6 +159,8 @@ Siga o que já existe — o padrão é consistente entre os controllers:
   `return handleError(res, err)`.
 - **Dados de domínio saem de `req.db`**, nunca do `prisma` importado. Só
   Auth/User/TenantController falam com o `prisma` do public.
+- **Leituras e alertas saem de `req.mongo.logs` / `req.mongo.alerts`**, nunca de
+  `logsCollection()`/`alertsCollection()` direto — ver §2.
 - **Erros conhecidos do Prisma antes do catch genérico**: `P2002` → 409,
   `P2025` → 404. `handleError` cuida de banco inacessível (P1001 e cia) devolvendo
   `500 { error: "Can't reach database" }` em vez de vazar host e stack.
@@ -139,8 +174,15 @@ Siga o que já existe — o padrão é consistente entre os controllers:
 - **Serialização**: sempre converta `BigInt` → `String` e `Decimal` → `Number`
   (`decimalToNumber`, que preserva `null`) numa função `serialize()` local ao
   controller. Nunca devolva objeto do Prisma cru — `BigInt` quebra o `JSON.stringify`.
+  Em documento do Mongo, o `_id` vira `id` com `.toString()`.
 - **Query params de listagem**: `toBigInt`, `toDateRange(from, to)`
   (`src/utils/parseQuery.js`) + `parsePagination` (`src/utils/pagination.js`).
+  Nas queries do Mongo, os equivalentes são `toMongoDateRange(from, to)`
+  (`{ $gte, $lte }` em vez de `{ gte, lte }`) e `mongoSort(sortable, paging)`
+  (`{ "campo": -1 }` em vez do `orderBy` aninhado do Prisma). O `sortable` que
+  você passa ao `parsePagination` mapeia nome público → caminho no documento,
+  então só entra nele campo que existe lá: ordenar por algo que mora no Postgres
+  (nome do sensor, por exemplo) não é possível numa listagem que vem do Mongo.
 - **Mensagens de erro em português**, chave sempre `error`.
 - **Sem TypeScript, sem testes automatizados** no repo hoje.
 
@@ -187,19 +229,36 @@ Base: `/api`. Tudo exige `Authorization: Bearer <token>`, menos `/health`,
 `POST /readings` aceita valores parciais (só temperatura, por exemplo) e responde
 `201` com a leitura serializada + `alerts[]` disparados por ela.
 
+O corpo das respostas não mudou com a ida para o Mongo, mas duas coisas sim:
+
+- **`id` de leitura e de alerta agora é o ObjectId do Mongo** (24 hexadecimais,
+  `"68f3a1..."`), não mais um inteiro sequencial. `GET /alerts/:id` com id
+  malformado responde **404**, não 400.
+- **`GET /readings` aceita menos `sortBy`**: só `recordedAt` (default),
+  `tempValue`, `humValue` e `co2Value`. `id` e `sensorIdentifier` saíram — não
+  existem como campo ordenável no documento (§13.1). Em `/alerts` o conjunto
+  continua o mesmo, `roomName` incluído.
+
 ## 7. Regra de alerta (`src/services/AlertService.js`)
 
 1. Para cada grandeza da leitura (`temperature`, `humidity`, `co2`) busca o limite
    vigente via `LimitService.getValidLimit(db, ...)`: **limite do sensor tem
    prioridade; sem ele, cai no limite da sala**. Sem limite cadastrado, não avalia.
 2. Estado resolvido: `low` (< min), `high` (> max) ou `ok`.
-3. `alert_logs.alert_type` guarda `"<tipo>_<estado>"` — ex.: `temperature_high`,
-   `humidity_low`, `co2_ok`. Filtrar por família = `startsWith: "temperature_"`.
-4. **Só grava quando o estado muda** em relação ao último log daquele sensor+tipo.
-   Leitura fora do limite repetida não gera alerta novo; a volta à faixa gera o
-   log de normalização (`_ok`), atendendo aos dois gatilhos do PDF.
+3. `alerts.alertType` guarda `"<tipo>_<estado>"` — ex.: `temperature_high`,
+   `humidity_low`, `co2_ok`. O documento também traz `family` (`"temperature"`) e
+   `status` (`"high"`) separados: filtrar por família é igualdade em `family`,
+   indexada, no lugar do `startsWith` que o Postgres fazia.
+4. **Só grava quando o estado muda** em relação ao último alerta daquele
+   sensor+família (`alerts.findLastAlertType`). Leitura fora do limite repetida
+   não gera alerta novo; a volta à faixa gera o log de normalização (`_ok`),
+   atendendo aos dois gatilhos do PDF.
 5. Cada alerta criado dispara `TelegramService.notifyRoom(db, roomId, message)`.
-6. **Sensor sem sala não gera alerta** — `alert_logs.room_id` é `NOT NULL`.
+6. **Sensor sem sala não gera alerta** — o alerta é sempre de uma sala.
+7. `evaluateReading(db, alerts, reading, sensor)` recebe os dois lados: `db`
+   (Postgres) para limites e contatos, `alerts` (Mongo) para gravar o disparo.
+   O `sensor` precisa vir com `room` incluída — é de lá que sai o nome da sala
+   na mensagem e no documento.
 
 Falha na avaliação de alertas **não** derruba o `POST /readings`: a leitura já foi
 gravada e o dispositivo não deve reenviar/duplicar. O erro só é logado.
@@ -235,6 +294,7 @@ npm run dev              # nodemon Server.js
 npm start                # node Server.js (usado pelo Render)
 npm run seed:bootstrap   # cria o primeiro tenant + admin@<slug>
 npm run tenants:migrate  # aplica tenant-migrations pendentes em todos os tenants
+npm run logs:migrate     # copia sensor_readings/alert_logs do Postgres pro Mongo (uma vez)
 npm run simulate         # simulador ESP32 (precisa de API_KEY)
 
 npx prisma migrate deploy                       # migrations do public
@@ -243,14 +303,23 @@ npx prisma generate                             # client do public
 npx prisma generate --config prisma.tenant.config.ts   # client do tenant
 ```
 
-`.env`: `DATABASE_URL`, `JWT_SECRET`, `TENANT_ADMIN_PASSWORD`, `PORT` (default
-6767), `TELEGRAM_BOT_TOKEN` (opcional), `BOOTSTRAP_TENANT` /
-`BOOTSTRAP_TENANT_NAME` (só no seed), `TENANT_POOL_MAX` (default 5). Veja
-`.env.example`.
+`.env`: `DATABASE_URL`, `MONGODB_URL`, `JWT_SECRET`, `TENANT_ADMIN_PASSWORD`,
+`PORT` (default 6767), `TELEGRAM_BOT_TOKEN` (opcional), `BOOTSTRAP_TENANT` /
+`BOOTSTRAP_TENANT_NAME` (só no seed), `TENANT_POOL_MAX` (default 5),
+`MONGODB_DB` (default `ceom`), `MONGO_POOL_MAX` (default 10),
+`MONGO_LOGS_TTL_DAYS` (vazio = sem TTL), `MONGO_TIMESERIES` (default true).
+Veja `.env.example`, que explica como preencher cada uma.
+
+Sem `DATABASE_URL` **ou** `MONGODB_URL` o servidor não sobe — as duas conexões
+são verificadas no boot.
 
 ## 11. Migrations
 
-São **dois** trilhos independentes. Não misture.
+São **dois** trilhos independentes no Postgres (não misture) — e o Mongo, que não
+tem migration nenhuma: `ensureCollections()` cria collection e índice no boot se
+não existirem, e documento não tem schema a versionar. Mudou o formato do
+documento? Escreva o código tolerando as duas formas, ou rode um `updateMany`
+avulso.
 
 ### Public (`prisma/migrations`, via Prisma)
 
@@ -281,6 +350,31 @@ Para mudar o datamodel de tenant:
 Nunca rode `prisma migrate` com `prisma.tenant.config.ts`: ele criaria as tabelas
 de domínio no public.
 
+## 11.1 Migrar o histórico de logs para o Mongo (uma vez)
+
+Quem já tinha dados em `sensor_readings`/`alert_logs` no Postgres precisa copiar
+o histórico antes de subir esta versão. Ordem:
+
+```bash
+# 1. preencha MONGODB_URL no .env (ver .env.example)
+npm install                       # traz o driver `mongodb`
+npm run logs:migrate              # copia tudo, tenant por tenant
+npm run dev                       # confira dashboard, painel gráfico e alertas
+psql "$DATABASE_URL" -f DROP_LOGS_FROM_POSTGRES.sql   # só depois de conferir
+```
+
+O script copia **por substituição**: antes de gravar, limpa o que aquele tenant
+já tem no Mongo. Isso o deixa re-executável, mas significa que rodá-lo de novo
+depois de o backend já estar gravando leituras novas **descarta essas leituras** —
+por isso ele para quando encontra documento do tenant e exige `--force`.
+`--tenant=<slug>` migra um só.
+
+O Postgres não é tocado pelo script: derrubar as tabelas antigas é o passo
+manual do `DROP_LOGS_FROM_POSTGRES.sql`, de propósito. Ele **não** é uma
+tenant-migration justamente porque um `.sql` em `prisma/tenant-migrations` roda
+sozinho no `tenants:migrate` e no build do Render — apagaria as tabelas antes de
+você ter copiado os dados.
+
 ## 12. Migrar um banco antigo (pré multi-tenant)
 
 `MIGRATE_TO_TENANT.sql` move as tabelas de domínio de `public` para o schema do
@@ -309,10 +403,69 @@ Colisão de parte local ganha sufixo com o id (`julio_3@ceom`).
 name, email?, password_hash, permissions, role). O PDF chama a tabela de usuários
 de `administrators`; aqui é `users`. Roles válidas em `src/utils/roles.js`.
 
-**Schema de cada tenant** (todas do PDF): `configurations`, `retention_schedule`,
-`rooms`, `sensors`, `sensor_readings`, `sensor_readings_summary`,
-`telegram_contacts`, `room_telegram_contacts`, `limits`, `alert_logs` +
-`_tenant_migrations` (controle interno).
+**Schema de cada tenant**: `configurations`, `retention_schedule`, `rooms`,
+`sensors`, `sensor_readings_summary`, `telegram_contacts`,
+`room_telegram_contacts`, `limits` + `_tenant_migrations` (controle interno).
+
+`sensor_readings` e `alert_logs` saíram do Postgres — viraram as collections
+`logs` e `alerts` do Mongo. Os models ainda estão em
+`prisma/tenant/schema.prisma` só para o `scripts/migrateLogsToMongo.js` poder
+ler o histórico antigo; depois de migrar e conferir, rode o
+`DROP_LOGS_FROM_POSTGRES.sql` e remova os models.
+
+### 13.1 Mongo — por que duas collections compartilhadas
+
+**Duas collections, e não uma.** Leitura e alerta têm perfis opostos: a leitura é
+altíssimo volume, escrita constante e consulta quase sempre agregada por tempo;
+o alerta é evento esparso, consultado com filtros (sala, sensor, tipo, período).
+Juntar os dois num `type` só desperdiçaria a time series.
+
+**Collections compartilhadas, e não um banco por empresa.** Banco por tenant
+imita o modelo do Postgres e é cômodo, mas cada um custa conexões e metadados, e
+não passa de algumas centenas de clientes. Com `tenantId` no documento e **todo
+índice começando por ele**, uma collection só atende qualquer número de tenants e
+ainda abre a porta para sharding por `tenantId` depois. O preço é que o
+isolamento virou responsabilidade do código — daí os repositories de §2.
+
+```jsonc
+// logs — time series: timeField=recordedAt, metaField=meta, granularity=minutes
+{ "recordedAt": ISODate("..."),
+  "meta": { "tenantId": "1", "sensorId": "7", "roomId": "3" },
+  "tempValue": 23.4, "humValue": 56.1, "co2Value": null }
+
+// alerts — collection comum
+{ "tenantId": "1", "roomId": "3", "sensorId": "7",
+  "roomName": "Sala 14", "sensorIdentifier": "esp32-sala-14",
+  "alertType": "temperature_high", "family": "temperature", "status": "high",
+  "value": 31.2, "message": "🚨 Temperatura acima...", "triggeredAt": ISODate("...") }
+```
+
+Decisões que valem lembrar:
+
+- **Ids são string**, não `Long`/`ObjectId`: são os `BigInt` do Postgres, e é
+  assim que a API já os expõe. Evita a conversão de `BigInt` do driver.
+- **O que é filtrável vai em `meta`.** Numa time series o `metaField` é guardado
+  **uma vez por bucket**, não por documento — então `tenantId`/`sensorId`/`roomId`
+  ali saem praticamente de graça.
+- **`logs` guarda só ids; `alerts` guarda os nomes.** A leitura resolve nome de
+  sensor/sala no Postgres por página (`loadNames`, uma query por entidade), para
+  sempre mostrar o nome atual sem repetir texto em milhares de documentos. O
+  alerta é registro histórico — e a `message` já congelava o nome da sala desde
+  sempre —, então `roomName`/`sensorIdentifier` vão desnormalizados: a listagem
+  não faz join nenhum e dá para ordenar por `roomName`.
+- **`roomId` da leitura é o da hora do registro**, gravado junto; não é
+  resolvido pelo vínculo atual do sensor. Mover um sensor de sala não reescreve o
+  passado.
+- **Sem FK, os cascades são manuais.** O que as constraints faziam:
+  apagar sensor → apaga as leituras dele (`logs.deleteBySensor`) e **mantém** os
+  alertas sem vínculo (`alerts.detachSensor`, era `ON DELETE SET NULL`); apagar
+  sala → apaga os alertas dela (`alerts.deleteByRoom`) e **mantém** as leituras;
+  apagar tenant → `deleteAll()` nas duas, já que não existe `DROP SCHEMA` que
+  leve junto. Está em `SensorController.remove`, `RoomLimitController.remove` e
+  `TenantController.remove` — e **não é transacional** entre os dois bancos.
+- **Retenção**: `MONGO_LOGS_TTL_DAYS` cria um TTL na collection, que é só um teto
+  global; o `retention_days` por tenant continua sem job (§16). O TTL só é
+  aplicado na **criação** da collection — depois, só por `collMod`.
 
 ## 14. Deploy no Render
 
@@ -329,9 +482,13 @@ de `administrators`; aqui é `users`. Roles válidas em `src/utils/roles.js`.
 do public são aplicadas no build e, logo depois, as de tenant em todos os schemas.
 
 Variáveis a configurar no painel (`sync: false` = você preenche): `DATABASE_URL`,
-`TELEGRAM_BOT_TOKEN` e `TENANT_ADMIN_PASSWORD`. `JWT_SECRET` é gerado pelo Render
-no primeiro deploy — se o front já tem tokens válidos, troque para o segredo atual
-antes de subir.
+`MONGODB_URL`, `TELEGRAM_BOT_TOKEN` e `TENANT_ADMIN_PASSWORD`. `JWT_SECRET` é
+gerado pelo Render no primeiro deploy — se o front já tem tokens válidos, troque
+para o segredo atual antes de subir.
+
+No Atlas, libere o IP do Render em *Network Access*. O Render não dá IP fixo nos
+planos baixos, então na prática é `0.0.0.0/0` — o que faz da senha do usuário do
+banco a única barreira; use uma longa e exclusiva.
 
 Cuidados:
 
@@ -358,8 +515,14 @@ Ao criar ou alterar rota, atualize esse arquivo junto — ele é a doc que o fro
 
 ## 16. O que ainda falta em relação ao PDF
 
-- Agregações: `sensor_readings_summary` não é populado; falta média/mediana e
-  resumo por hora/dia para o painel gráfico.
+- Agregações: `sensor_readings_summary` não é populado. O `GET
+  /readings/summary` já devolve média/min/max/soma por hora ou dia direto da
+  agregação no Mongo, então a tabela materializada virou provavelmente
+  desnecessária — falta decidir se morre. Mediana continua faltando (dá para
+  fazer com `$percentile`, Mongo 7.0+).
 - `configurations` e `retention_schedule` não têm controller nem job de expurgo.
+  A infra do expurgo já existe (`logs.deleteOlderThan` /
+  `alerts.deleteOlderThan`); falta o job que lê o `retention_days` de cada
+  tenant e chama. `MONGO_LOGS_TTL_DAYS` cobre só o teto global.
 - Vínculo do Telegram **por sensor** (o schema só relaciona canal ↔ sala).
 - Sem testes automatizados.

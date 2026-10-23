@@ -27,5 +27,18 @@ function toDateRange(from, to) {
   return Object.keys(range).length > 0 ? range : null;
 }
 
+function toMongoDateRange(from, to) {
+  const range = toDateRange(from, to);
+
+  if (!range) return null;
+
+  const mongo = {};
+
+  if (range.gte) mongo.$gte = range.gte;
+  if (range.lte) mongo.$lte = range.lte;
+
+  return mongo;
+}
+
 // Paginação e ordenação ficam em src/utils/pagination.js.
-module.exports = { toBigInt, toDate, toDateRange };
+module.exports = { toBigInt, toDate, toDateRange, toMongoDateRange };

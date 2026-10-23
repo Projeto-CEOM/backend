@@ -1,5 +1,6 @@
 const { prisma } = require("../services/ConnectDB");
 const { getTenantClient } = require("../services/TenantClient");
+const tenantMongo = require("../services/TenantMongo");
 const { handleError } = require("../utils/handleError");
 const { slugify } = require("../utils/tenantSlug");
 
@@ -12,11 +13,13 @@ function attach(req, tenant) {
     name: tenant.name,
   };
   req.db = getTenantClient(tenant.schema);
+  req.mongo = tenantMongo.forTenant(tenant.id);
 }
 
 // Descobre em qual schema a requisição vai operar e pendura o client dele em
-// `req.db`. Por padrão é o tenant do token; admin pode apontar para outro
-// tenant mandando o header X-Tenant: <slug>.
+// `req.db` (domínio, Postgres) e `req.mongo` (logs e alertas). Por padrão é o
+// tenant do token; admin pode apontar para outro tenant mandando o header
+// X-Tenant: <slug>.
 async function tenantContext(req, res, next) {
   try {
     if (!req.user) {

@@ -55,7 +55,14 @@ const sensorInclude = {
   },
 };
 
-async function upsertSensorLimit(db, sensorId, roomId, type, minValue, maxValue) {
+async function upsertSensorLimit(
+  db,
+  sensorId,
+  roomId,
+  type,
+  minValue,
+  maxValue,
+) {
   const existing = await db.limit.findFirst({
     where: { sensorId, type },
   });
@@ -365,6 +372,11 @@ async function remove(req, res) {
     }
 
     await req.db.sensor.delete({ where: { id: sensorId } });
+
+    await Promise.all([
+      req.mongo.logs.deleteBySensor(sensorId),
+      req.mongo.alerts.detachSensor(sensorId),
+    ]);
 
     res.status(200).json({ message: "Sensor removido com sucesso" });
   } catch (err) {

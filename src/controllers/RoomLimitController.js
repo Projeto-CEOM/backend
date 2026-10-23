@@ -207,6 +207,8 @@ async function remove(req, res) {
       await tx.room.delete({ where: { id: roomId } });
     });
 
+    await req.mongo.alerts.deleteByRoom(roomId);
+
     res.status(200).json({ message: "Sala removida com sucesso" });
   } catch (err) {
     if (err.code === "P2025") {

@@ -11,6 +11,7 @@ const {
 } = require("../services/TenantService");
 const { dropSchema } = require("../services/TenantSchemaService");
 const { disconnectTenantClient } = require("../services/TenantClient");
+const tenantMongo = require("../services/TenantMongo");
 
 const MIN_PASSWORD_LENGTH = 6;
 
@@ -66,7 +67,9 @@ async function create(req, res) {
   try {
     const { schema, name, account, password } = req.body;
 
-    if (!requireFields(res, req.body, ["schema", "name", "account", "password"]))
+    if (
+      !requireFields(res, req.body, ["schema", "name", "account", "password"])
+    )
       return;
 
     const slug = slugify(schema);
@@ -235,6 +238,9 @@ async function remove(req, res) {
     await prisma.tenant.delete({ where: { id: tenant.id } });
     await disconnectTenantClient(tenant.schema);
     await dropSchema(tenant.schema);
+
+    const mongo = tenantMongo.forTenant(tenant.id);
+    await Promise.all([mongo.logs.deleteAll(), mongo.alerts.deleteAll()]);
 
     res.status(200).json({ message: "Tenant removido com sucesso" });
   } catch (err) {

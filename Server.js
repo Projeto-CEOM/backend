@@ -1,12 +1,19 @@
 require("dotenv/config");
 const app = require("./src/App");
 const { connectDB, prisma } = require("./src/services/ConnectDB");
+const { connectMongo, ensureCollections } = require("./src/services/MongoDB");
 const { startPolling, replyToChat } = require("./src/services/TelegramBotListener"); // ⬅ linha nova
 const { findUserIdByCode, clearVerification } = require("./src/utils/telegramVerification"); // ⬅ linha nova
 
 const PORT = process.env.PORT || 6767;
 
-connectDB().then(() => {
+async function bootstrap() {
+  await connectDB();
+  await connectMongo();
+  await ensureCollections();
+}
+
+bootstrap().then(() => {
   app.listen(PORT, () => console.log(`Servidor rodando na porta ${PORT}`));
   startPolling(async (code, chatId) => {
     const userId = findUserIdByCode(code);

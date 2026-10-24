@@ -1,5 +1,6 @@
 const { handleError } = require("../utils/handleError");
-const { toBigInt, toDateRange } = require("../utils/parseQuery");
+const { toBigInt, toPort, toDateRange } = require("../utils/parseQuery");
+const { requireFields } = require("../utils/requiredFields");
 const { parsePagination, paginated } = require("../utils/pagination");
 const { decimalToNumber } = require("../utils/decimalToNumber");
 const { isValidSlug } = require("../utils/tenantSlug");
@@ -13,7 +14,8 @@ const SORTABLE = {
   tempValue: "tempValue",
   humValue: "humValue",
   co2Value: "co2Value",
-  sensorIdentifier: "sensor.identifier",
+  espId: "espId",
+  sensorPort: "sensorPort",
 };
 
 const readingInclude = {
@@ -23,8 +25,8 @@ const readingInclude = {
 function serialize(reading) {
   return {
     id: reading.id.toString(),
-    sensorId: reading.sensorId.toString(),
-    sensorIdentifier: reading.sensor?.identifier ?? null,
+    espId: reading.espId.toString(),
+    sensorPort: reading.sensorPort,
     roomId: reading.sensor?.roomId ? reading.sensor.roomId.toString() : null,
     roomName: reading.sensor?.room?.name ?? null,
     tempValue: decimalToNumber(reading.tempValue),
@@ -70,32 +72,30 @@ function parseValues(body) {
 
 async function create(req, res) {
   try {
-    const { sensorId, identifier, recordedAt } = req.body;
+    const { espId, port, recordedAt } = req.body;
 
-    if (sensorId === undefined && identifier === undefined) {
-      return res
-        .status(400)
-        .json({
-          error: "Campos obrigatórios faltando: sensorId ou identifier",
-        });
+    if (!requireFields(res, req.body, ["espId", "port"])) return;
+
+    const parsedEspId = toBigInt(espId);
+    if (parsedEspId === null) {
+      return res.status(400).json({ error: "espId inválido" });
     }
 
-    let sensor = null;
-
-    if (sensorId !== undefined) {
-      const parsedId = toBigInt(sensorId);
-
-      if (parsedId === null) {
-        return res.status(400).json({ error: "sensorId inválido" });
-      }
-
-      sensor = await req.db.sensor.findUnique({ where: { id: parsedId } });
-    } else {
-      sensor = await req.db.sensor.findUnique({ where: { identifier } });
+    const parsedPort = toPort(port);
+    if (parsedPort === null) {
+      return res.status(400).json({ error: "port inválida" });
     }
+
+    const sensor = await req.db.sensor.findUnique({
+      where: { espId_port: { espId: parsedEspId, port: parsedPort } },
+    });
 
     if (!sensor) {
       return res.status(404).json({ error: "Sensor não encontrado" });
+    }
+
+    if (!sensor.enabled) {
+      return res.status(409).json({ error: "Sensor desabilitado" });
     }
 
     const { values, invalid } = parseValues(req.body);
@@ -120,7 +120,8 @@ async function create(req, res) {
 
     const reading = await req.db.sensorReading.create({
       data: {
-        sensorId: sensor.id,
+        espId: sensor.espId,
+        sensorPort: sensor.port,
         ...values,
         ...(parsedRecordedAt && { recordedAt: parsedRecordedAt }),
       },
@@ -146,7 +147,7 @@ async function create(req, res) {
 
 async function findAll(req, res) {
   try {
-    const { sensorId, roomId, from, to } = req.query;
+    const { espId, port, roomId, from, to } = req.query;
 
     const paging = parsePagination(res, req.query, {
       sortable: SORTABLE,
@@ -156,14 +157,24 @@ async function findAll(req, res) {
 
     const where = {};
 
-    if (sensorId) {
-      const parsedSensorId = toBigInt(sensorId);
+    if (espId) {
+      const parsedEspId = toBigInt(espId);
 
-      if (parsedSensorId === null) {
-        return res.status(400).json({ error: "sensorId inválido" });
+      if (parsedEspId === null) {
+        return res.status(400).json({ error: "espId inválido" });
       }
 
-      where.sensorId = parsedSensorId;
+      where.espId = parsedEspId;
+    }
+
+    if (port !== undefined && port !== "") {
+      const parsedPort = toPort(port);
+
+      if (parsedPort === null) {
+        return res.status(400).json({ error: "port inválida" });
+      }
+
+      where.sensorPort = parsedPort;
     }
 
     if (roomId) {
@@ -206,7 +217,8 @@ function qualifiedFrom(schema) {
   if (!isValidSlug(schema)) return null;
 
   return `"${schema}".sensor_readings sr
-     JOIN "${schema}".sensors s ON s.id = sr.sensor_id
+     JOIN "${schema}".sensors s
+       ON s.esp_id = sr.esp_id AND s.port = sr.sensor_port
      LEFT JOIN "${schema}".rooms r ON r.id = s.room_id`;
 }
 
@@ -215,8 +227,8 @@ function serializeBucket(row) {
   const humCount = Number(row.hum_count ?? 0);
 
   return {
-    sensorId: row.sensor_id === null ? null : String(row.sensor_id),
-    sensorIdentifier: row.sensor_identifier ?? null,
+    espId: row.esp_id === null ? null : String(row.esp_id),
+    sensorPort: row.sensor_port ?? null,
     roomId: row.room_id === null ? null : String(row.room_id),
     roomName: row.room_name ?? null,
     periodStart: row.period_start,
@@ -241,7 +253,7 @@ function serializeBucket(row) {
 
 async function summary(req, res) {
   try {
-    const { from, to, roomId, sensorId, granularity, timezone } = req.query;
+    const { from, to, roomId, espId, port, granularity, timezone } = req.query;
 
     const end = to ? new Date(to) : new Date();
     if (Number.isNaN(end.getTime())) {
@@ -289,15 +301,26 @@ async function summary(req, res) {
     const filters = ["sr.recorded_at >= $3", "sr.recorded_at < $4"];
     const params = [unit, String(timezone ?? DEFAULT_TIMEZONE), start, end];
 
-    if (sensorId) {
-      const parsedSensorId = toBigInt(sensorId);
+    if (espId) {
+      const parsedEspId = toBigInt(espId);
 
-      if (parsedSensorId === null) {
-        return res.status(400).json({ error: "sensorId inválido" });
+      if (parsedEspId === null) {
+        return res.status(400).json({ error: "espId inválido" });
       }
 
-      params.push(parsedSensorId);
-      filters.push(`s.id = $${params.length}`);
+      params.push(parsedEspId);
+      filters.push(`s.esp_id = $${params.length}`);
+    }
+
+    if (port !== undefined && port !== "") {
+      const parsedPort = toPort(port);
+
+      if (parsedPort === null) {
+        return res.status(400).json({ error: "port inválida" });
+      }
+
+      params.push(parsedPort);
+      filters.push(`s.port = $${params.length}`);
     }
 
     if (roomId) {
@@ -313,8 +336,8 @@ async function summary(req, res) {
 
     const sql = `
       SELECT
-        s.id         AS sensor_id,
-        s.identifier AS sensor_identifier,
+        s.esp_id     AS esp_id,
+        s.port       AS sensor_port,
         s.room_id    AS room_id,
         r.name       AS room_name,
         (date_trunc($1, sr.recorded_at AT TIME ZONE $2) AT TIME ZONE $2) AS period_start,
@@ -335,7 +358,7 @@ async function summary(req, res) {
       FROM ${source}
       WHERE ${filters.join(" AND ")}
       GROUP BY 1, 2, 3, 4, 5
-      ORDER BY 5 ASC, 2 ASC
+      ORDER BY 5 ASC, 1 ASC, 2 ASC
     `;
 
     const rows = await req.db.$queryRawUnsafe(sql, ...params);

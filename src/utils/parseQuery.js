@@ -8,6 +8,14 @@ function toBigInt(value) {
   }
 }
 
+// Porta de sensor no ESP: inteiro >= 0.
+function toPort(value) {
+  if (value === undefined || value === null || value === "") return null;
+
+  const port = Number(value);
+  return Number.isInteger(port) && port >= 0 ? port : null;
+}
+
 function toDate(value) {
   if (value === undefined || value === null || value === "") return null;
 
@@ -28,4 +36,4 @@ function toDateRange(from, to) {
 }
 
 // Paginação e ordenação ficam em src/utils/pagination.js.
-module.exports = { toBigInt, toDate, toDateRange };
+module.exports = { toBigInt, toPort, toDate, toDateRange };

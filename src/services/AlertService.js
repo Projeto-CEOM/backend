@@ -27,7 +27,7 @@ function formatValue(value) {
 
 function buildMessage({ config, status, value, limit, sensor }) {
   const local = sensor.room?.name ?? "sala não definida";
-  const origem = `${sensor.identifier ?? `sensor ${sensor.id}`} (${local})`;
+  const origem = `ESP ${sensor.espId} porta ${sensor.port} (${local})`;
 
   if (status === OK) {
     return `✅ ${config.label} normalizada em ${origem}: ${formatValue(value)} ${config.unit}`;
@@ -42,9 +42,13 @@ function buildMessage({ config, status, value, limit, sensor }) {
   );
 }
 
-async function findLastStatus(db, sensorId, type) {
+async function findLastStatus(db, sensor, type) {
   const last = await db.alertLog.findFirst({
-    where: { sensorId, alertType: { startsWith: `${type}_` } },
+    where: {
+      espId: sensor.espId,
+      sensorPort: sensor.port,
+      alertType: { startsWith: `${type}_` },
+    },
     orderBy: { triggeredAt: "desc" },
   });
 
@@ -67,7 +71,8 @@ async function registerAlert(db, { sensor, config, status, value, limit }) {
   const alert = await db.alertLog.create({
     data: {
       roomId: sensor.roomId,
-      sensorId: sensor.id,
+      espId: sensor.espId,
+      sensorPort: sensor.port,
       alertType: buildAlertType(config.type, status),
       value,
       message,
@@ -93,11 +98,11 @@ async function evaluateReading(db, reading, sensor) {
     const value = decimalToNumber(reading[config.field]);
     if (value === null) continue;
 
-    const limit = await getValidLimit(db, sensor.id, sensor.roomId, config.type);
+    const limit = await getValidLimit(db, sensor, config.type);
     if (!limit) continue;
 
     const status = resolveStatus(value, limit);
-    const lastStatus = await findLastStatus(db, sensor.id, config.type);
+    const lastStatus = await findLastStatus(db, sensor, config.type);
 
     if (status === OK && (lastStatus === null || lastStatus === buildAlertType(config.type, OK))) {
       continue;

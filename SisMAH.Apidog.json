@@ -3761,7 +3761,7 @@
           "securityScheme": {},
           "parentId": 0,
           "serverId": "",
-          "description": "Salas monitoradas e seus limites gerais (limits com sensor_id nulo). Leitura: qualquer papel. Escrita: admin, owner ou editor.",
+          "description": "Salas monitoradas e seus limites gerais (limits com esp_id nulo). Leitura: qualquer papel. Escrita: admin, owner ou editor.",
           "identityPattern": {
             "httpApi": {
               "type": "inherit",
@@ -5037,13 +5037,1390 @@
           ]
         },
         {
+          "name": "ESPs",
+          "id": 900000003,
+          "auth": {},
+          "securityScheme": {},
+          "parentId": 0,
+          "serverId": "",
+          "description": "Placas ESP32. Cada ESP pode pertencer a uma sala e tem limites próprios, que sobrepõem os da sala e são sobrepostos pelos do sensor. Leitura: qualquer papel. Escrita: admin, owner ou editor.",
+          "identityPattern": {
+            "httpApi": {
+              "type": "inherit",
+              "bodyType": "",
+              "fields": []
+            }
+          },
+          "shareSettings": {},
+          "visibility": "INHERITED",
+          "moduleId": 1419552,
+          "preProcessors": [
+            {
+              "id": "inheritProcessors",
+              "type": "inheritProcessors",
+              "data": {}
+            }
+          ],
+          "postProcessors": [
+            {
+              "id": "inheritProcessors",
+              "type": "inheritProcessors",
+              "data": {}
+            }
+          ],
+          "inheritPostProcessors": {},
+          "inheritPreProcessors": {},
+          "items": [
+            {
+              "name": "Criar ESP",
+              "api": {
+                "id": "900000004",
+                "method": "post",
+                "path": "/esp",
+                "parameters": {
+                  "path": [],
+                  "query": [],
+                  "cookie": [],
+                  "header": [
+                    {
+                      "id": "h_authorization",
+                      "name": "Authorization",
+                      "required": true,
+                      "enable": true,
+                      "description": "Bearer <JWT> devolvido pelo login",
+                      "example": "Bearer {{access_token}}",
+                      "type": "string",
+                      "omitGeneratedExample": false
+                    },
+                    {
+                      "id": "h_x_tenant",
+                      "name": "X-Tenant",
+                      "required": false,
+                      "enable": false,
+                      "description": "só admin: opera no schema de outro tenant (slug)",
+                      "example": "outra_empresa",
+                      "type": "string",
+                      "omitGeneratedExample": false
+                    }
+                  ]
+                },
+                "auth": {},
+                "securityScheme": {},
+                "commonParameters": {
+                  "query": [],
+                  "body": [],
+                  "cookie": [],
+                  "header": []
+                },
+                "responses": [
+                  {
+                    "id": "900000005",
+                    "code": 201,
+                    "name": "Criado",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "description": "id do ESP"
+                        },
+                        "roomId": {
+                          "type": ["string", "null"],
+                          "description": "id da sala do ESP"
+                        },
+                        "roomName": {
+                          "type": ["string", "null"],
+                          "description": "nome da sala do ESP"
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "description": "data de cadastro"
+                        },
+                        "sensors": {
+                          "type": "array",
+                          "description": "portas cadastradas",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "port": {
+                                "type": "integer",
+                                "description": ""
+                              },
+                              "enabled": {
+                                "type": "boolean",
+                                "description": ""
+                              }
+                            },
+                            "x-apidog-orders": ["port", "enabled"]
+                          }
+                        },
+                        "tempMin": {
+                          "type": ["number", "null"],
+                          "description": "limite efetivo (ESP > sala)"
+                        },
+                        "tempMax": {
+                          "type": ["number", "null"],
+                          "description": ""
+                        },
+                        "humidityMin": {
+                          "type": ["number", "null"],
+                          "description": ""
+                        },
+                        "humidityMax": {
+                          "type": ["number", "null"],
+                          "description": ""
+                        }
+                      },
+                      "x-apidog-orders": [
+                        "id",
+                        "roomId",
+                        "roomName",
+                        "createdAt",
+                        "sensors",
+                        "tempMin",
+                        "tempMax",
+                        "humidityMin",
+                        "humidityMax"
+                      ]
+                    },
+                    "itemSchema": {},
+                    "description": "",
+                    "contentType": "json",
+                    "mediaType": ""
+                  },
+                  {
+                    "id": "900000006",
+                    "code": 400,
+                    "name": "roomId inválido",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "description": "mensagem de erro em pt-BR"
+                        }
+                      },
+                      "x-apidog-orders": ["error"]
+                    },
+                    "itemSchema": {},
+                    "description": "",
+                    "contentType": "json",
+                    "mediaType": ""
+                  },
+                  {
+                    "id": "900000007",
+                    "code": 401,
+                    "name": "Não autenticado",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "description": "mensagem de erro em pt-BR"
+                        }
+                      },
+                      "x-apidog-orders": ["error"]
+                    },
+                    "itemSchema": {},
+                    "description": "",
+                    "contentType": "json",
+                    "mediaType": ""
+                  },
+                  {
+                    "id": "900000008",
+                    "code": 403,
+                    "name": "Permissão insuficiente",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "description": "mensagem de erro em pt-BR"
+                        }
+                      },
+                      "x-apidog-orders": ["error"]
+                    },
+                    "itemSchema": {},
+                    "description": "",
+                    "contentType": "json",
+                    "mediaType": ""
+                  },
+                  {
+                    "id": "900000026",
+                    "code": 404,
+                    "name": "Sala inexistente",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "description": "mensagem de erro em pt-BR"
+                        }
+                      },
+                      "x-apidog-orders": ["error"]
+                    },
+                    "itemSchema": {},
+                    "description": "",
+                    "contentType": "json",
+                    "mediaType": ""
+                  }
+                ],
+                "responseExamples": [
+                  {
+                    "name": "Criado",
+                    "data": "{\"id\": \"3\", \"roomId\": \"16\", \"roomName\": \"Sala 14\", \"createdAt\": \"2026-08-18T21:16:05.000Z\", \"sensors\": [], \"tempMin\": 18, \"tempMax\": 28, \"humidityMin\": 30, \"humidityMax\": 70}",
+                    "responseId": "900000005",
+                    "description": "",
+                    "oasKey": "",
+                    "oasExtensions": ""
+                  },
+                  {
+                    "name": "roomId inválido",
+                    "data": "{\"error\": \"roomId inválido\"}",
+                    "responseId": "900000006",
+                    "description": "",
+                    "oasKey": "",
+                    "oasExtensions": ""
+                  },
+                  {
+                    "name": "Não autenticado",
+                    "data": "{\"error\": \"Token não fornecido\"}",
+                    "responseId": "900000007",
+                    "description": "",
+                    "oasKey": "",
+                    "oasExtensions": ""
+                  },
+                  {
+                    "name": "Permissão insuficiente",
+                    "data": "{\"error\": \"Permissão insuficiente\"}",
+                    "responseId": "900000008",
+                    "description": "",
+                    "oasKey": "",
+                    "oasExtensions": ""
+                  },
+                  {
+                    "name": "Sala inexistente",
+                    "data": "{\"error\": \"Sala não encontrada\"}",
+                    "responseId": "900000026",
+                    "description": "",
+                    "oasKey": "",
+                    "oasExtensions": ""
+                  }
+                ],
+                "requestBody": {
+                  "type": "application/json",
+                  "parameters": [],
+                  "jsonSchema": {
+                    "type": "object",
+                    "properties": {
+                      "roomId": {
+                        "type": ["string", "null"],
+                        "description": "id da sala (opcional)"
+                      },
+                      "tempMin": {
+                        "type": "number",
+                        "description": "limite do ESP; se igual ao da sala, não é gravado"
+                      },
+                      "tempMax": {
+                        "type": "number",
+                        "description": ""
+                      },
+                      "humidityMin": {
+                        "type": "number",
+                        "description": ""
+                      },
+                      "humidityMax": {
+                        "type": "number",
+                        "description": ""
+                      }
+                    },
+                    "x-apidog-orders": [
+                      "roomId",
+                      "tempMin",
+                      "tempMax",
+                      "humidityMin",
+                      "humidityMax"
+                    ]
+                  },
+                  "examples": [
+                    {
+                      "mediaType": "application/json",
+                      "value": "{\n    \"roomId\": \"16\",\n    \"tempMax\": 26\n}"
+                    }
+                  ],
+                  "mediaType": "",
+                  "oasExtensions": "",
+                  "required": true,
+                  "additionalContentTypes": []
+                },
+                "description": "Cria o ESP, opcionalmente numa sala, já com limites próprios.",
+                "tags": [],
+                "status": "developing",
+                "serverId": "",
+                "operationId": "",
+                "sourceUrl": "",
+                "ordering": 31,
+                "cases": [],
+                "mocks": [],
+                "customApiFields": "{}",
+                "advancedSettings": {
+                  "disabledSystemHeaders": {}
+                },
+                "mockScript": {},
+                "codeSamples": [],
+                "commonResponseStatus": {},
+                "responseChildren": [],
+                "visibility": "INHERITED",
+                "moduleId": 1419552,
+                "oasExtensions": "",
+                "type": "http",
+                "preProcessors": [],
+                "postProcessors": [],
+                "inheritPostProcessors": {},
+                "inheritPreProcessors": {}
+              }
+            },
+            {
+              "name": "Listar ESPs",
+              "api": {
+                "id": "900000009",
+                "method": "get",
+                "path": "/esp",
+                "parameters": {
+                  "path": [],
+                  "query": [
+                    {
+                      "id": "q_roomId",
+                      "name": "roomId",
+                      "required": false,
+                      "enable": true,
+                      "description": "filtra por sala",
+                      "example": "16",
+                      "type": "string",
+                      "omitGeneratedExample": false
+                    },
+                    {
+                      "id": "q_page",
+                      "name": "page",
+                      "required": false,
+                      "enable": true,
+                      "description": "página (1-based)",
+                      "example": "1",
+                      "type": "string",
+                      "omitGeneratedExample": false
+                    },
+                    {
+                      "id": "q_pageSize",
+                      "name": "pageSize",
+                      "required": false,
+                      "enable": true,
+                      "description": "itens por página (teto 1000; `limit` é aceito como apelido)",
+                      "example": "50",
+                      "type": "string",
+                      "omitGeneratedExample": false
+                    },
+                    {
+                      "id": "q_sortBy",
+                      "name": "sortBy",
+                      "required": false,
+                      "enable": true,
+                      "description": "ordenação: id | createdAt | roomName",
+                      "example": "id",
+                      "type": "string",
+                      "omitGeneratedExample": false
+                    },
+                    {
+                      "id": "q_sortOrder",
+                      "name": "sortOrder",
+                      "required": false,
+                      "enable": true,
+                      "description": "asc | desc",
+                      "example": "desc",
+                      "type": "string",
+                      "omitGeneratedExample": false
+                    }
+                  ],
+                  "cookie": [],
+                  "header": [
+                    {
+                      "id": "h_authorization",
+                      "name": "Authorization",
+                      "required": true,
+                      "enable": true,
+                      "description": "Bearer <JWT> devolvido pelo login",
+                      "example": "Bearer {{access_token}}",
+                      "type": "string",
+                      "omitGeneratedExample": false
+                    },
+                    {
+                      "id": "h_x_tenant",
+                      "name": "X-Tenant",
+                      "required": false,
+                      "enable": false,
+                      "description": "só admin: opera no schema de outro tenant (slug)",
+                      "example": "outra_empresa",
+                      "type": "string",
+                      "omitGeneratedExample": false
+                    }
+                  ]
+                },
+                "auth": {},
+                "securityScheme": {},
+                "commonParameters": {
+                  "query": [],
+                  "body": [],
+                  "cookie": [],
+                  "header": []
+                },
+                "responses": [
+                  {
+                    "id": "900000010",
+                    "code": 200,
+                    "name": "OK",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "description": "id do ESP"
+                              },
+                              "roomId": {
+                                "type": ["string", "null"],
+                                "description": "id da sala do ESP"
+                              },
+                              "roomName": {
+                                "type": ["string", "null"],
+                                "description": "nome da sala do ESP"
+                              },
+                              "createdAt": {
+                                "type": "string",
+                                "description": "data de cadastro"
+                              },
+                              "sensors": {
+                                "type": "array",
+                                "description": "portas cadastradas",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "port": {
+                                      "type": "integer",
+                                      "description": ""
+                                    },
+                                    "enabled": {
+                                      "type": "boolean",
+                                      "description": ""
+                                    }
+                                  },
+                                  "x-apidog-orders": ["port", "enabled"]
+                                }
+                              },
+                              "tempMin": {
+                                "type": ["number", "null"],
+                                "description": "limite efetivo (ESP > sala)"
+                              },
+                              "tempMax": {
+                                "type": ["number", "null"],
+                                "description": ""
+                              },
+                              "humidityMin": {
+                                "type": ["number", "null"],
+                                "description": ""
+                              },
+                              "humidityMax": {
+                                "type": ["number", "null"],
+                                "description": ""
+                              }
+                            },
+                            "x-apidog-orders": [
+                              "id",
+                              "roomId",
+                              "roomName",
+                              "createdAt",
+                              "sensors",
+                              "tempMin",
+                              "tempMax",
+                              "humidityMin",
+                              "humidityMax"
+                            ]
+                          }
+                        },
+                        "meta": {
+                          "type": "object",
+                          "properties": {
+                            "page": {
+                              "type": "integer",
+                              "description": "página atual"
+                            },
+                            "pageSize": {
+                              "type": "integer",
+                              "description": "itens por página"
+                            },
+                            "total": {
+                              "type": "integer",
+                              "description": "total de registros que casam com o filtro"
+                            },
+                            "totalPages": {
+                              "type": "integer",
+                              "description": "total de páginas"
+                            },
+                            "sortBy": {
+                              "type": ["string", "null"],
+                              "description": "campo usado na ordenação"
+                            },
+                            "sortOrder": {
+                              "type": "string",
+                              "description": "asc | desc"
+                            }
+                          },
+                          "x-apidog-orders": [
+                            "page",
+                            "pageSize",
+                            "total",
+                            "totalPages",
+                            "sortBy",
+                            "sortOrder"
+                          ]
+                        }
+                      },
+                      "x-apidog-orders": ["data", "meta"]
+                    },
+                    "itemSchema": {},
+                    "description": "",
+                    "contentType": "json",
+                    "mediaType": ""
+                  },
+                  {
+                    "id": "900000011",
+                    "code": 401,
+                    "name": "Não autenticado",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "description": "mensagem de erro em pt-BR"
+                        }
+                      },
+                      "x-apidog-orders": ["error"]
+                    },
+                    "itemSchema": {},
+                    "description": "",
+                    "contentType": "json",
+                    "mediaType": ""
+                  }
+                ],
+                "responseExamples": [
+                  {
+                    "name": "OK",
+                    "data": "{\"data\": [{\"id\": \"3\", \"roomId\": \"16\", \"roomName\": \"Sala 14\", \"createdAt\": \"2026-08-18T21:16:05.000Z\", \"sensors\": [{\"port\": 0, \"enabled\": true}, {\"port\": 1, \"enabled\": true}], \"tempMin\": 18, \"tempMax\": 28, \"humidityMin\": 30, \"humidityMax\": 70}], \"meta\": {\"page\": 1, \"pageSize\": 50, \"total\": 1, \"totalPages\": 1, \"sortBy\": \"id\", \"sortOrder\": \"asc\"}}",
+                    "responseId": "900000010",
+                    "description": "",
+                    "oasKey": "",
+                    "oasExtensions": ""
+                  },
+                  {
+                    "name": "Não autenticado",
+                    "data": "{\"error\": \"Token não fornecido\"}",
+                    "responseId": "900000011",
+                    "description": "",
+                    "oasKey": "",
+                    "oasExtensions": ""
+                  }
+                ],
+                "requestBody": {
+                  "type": "none",
+                  "parameters": [],
+                  "jsonSchema": {},
+                  "examples": [],
+                  "mediaType": "",
+                  "oasExtensions": "",
+                  "required": false,
+                  "additionalContentTypes": []
+                },
+                "description": "Cada ESP vem com as portas cadastradas e os limites efetivos.",
+                "tags": [],
+                "status": "developing",
+                "serverId": "",
+                "operationId": "",
+                "sourceUrl": "",
+                "ordering": 32,
+                "cases": [],
+                "mocks": [],
+                "customApiFields": "{}",
+                "advancedSettings": {
+                  "disabledSystemHeaders": {}
+                },
+                "mockScript": {},
+                "codeSamples": [],
+                "commonResponseStatus": {},
+                "responseChildren": [],
+                "visibility": "INHERITED",
+                "moduleId": 1419552,
+                "oasExtensions": "",
+                "type": "http",
+                "preProcessors": [],
+                "postProcessors": [],
+                "inheritPostProcessors": {},
+                "inheritPreProcessors": {}
+              }
+            },
+            {
+              "name": "Buscar ESP",
+              "api": {
+                "id": "900000012",
+                "method": "get",
+                "path": "/esp/{id}",
+                "parameters": {
+                  "path": [
+                    {
+                      "id": "id#0",
+                      "name": "id",
+                      "required": true,
+                      "enable": true,
+                      "description": "id do ESP",
+                      "example": "3",
+                      "type": "string",
+                      "omitGeneratedExample": false
+                    }
+                  ],
+                  "query": [],
+                  "cookie": [],
+                  "header": [
+                    {
+                      "id": "h_authorization",
+                      "name": "Authorization",
+                      "required": true,
+                      "enable": true,
+                      "description": "Bearer <JWT> devolvido pelo login",
+                      "example": "Bearer {{access_token}}",
+                      "type": "string",
+                      "omitGeneratedExample": false
+                    },
+                    {
+                      "id": "h_x_tenant",
+                      "name": "X-Tenant",
+                      "required": false,
+                      "enable": false,
+                      "description": "só admin: opera no schema de outro tenant (slug)",
+                      "example": "outra_empresa",
+                      "type": "string",
+                      "omitGeneratedExample": false
+                    }
+                  ]
+                },
+                "auth": {},
+                "securityScheme": {},
+                "commonParameters": {
+                  "query": [],
+                  "body": [],
+                  "cookie": [],
+                  "header": []
+                },
+                "responses": [
+                  {
+                    "id": "900000013",
+                    "code": 200,
+                    "name": "OK",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "description": "id do ESP"
+                        },
+                        "roomId": {
+                          "type": ["string", "null"],
+                          "description": "id da sala do ESP"
+                        },
+                        "roomName": {
+                          "type": ["string", "null"],
+                          "description": "nome da sala do ESP"
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "description": "data de cadastro"
+                        },
+                        "sensors": {
+                          "type": "array",
+                          "description": "portas cadastradas",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "port": {
+                                "type": "integer",
+                                "description": ""
+                              },
+                              "enabled": {
+                                "type": "boolean",
+                                "description": ""
+                              }
+                            },
+                            "x-apidog-orders": ["port", "enabled"]
+                          }
+                        },
+                        "tempMin": {
+                          "type": ["number", "null"],
+                          "description": "limite efetivo (ESP > sala)"
+                        },
+                        "tempMax": {
+                          "type": ["number", "null"],
+                          "description": ""
+                        },
+                        "humidityMin": {
+                          "type": ["number", "null"],
+                          "description": ""
+                        },
+                        "humidityMax": {
+                          "type": ["number", "null"],
+                          "description": ""
+                        }
+                      },
+                      "x-apidog-orders": [
+                        "id",
+                        "roomId",
+                        "roomName",
+                        "createdAt",
+                        "sensors",
+                        "tempMin",
+                        "tempMax",
+                        "humidityMin",
+                        "humidityMax"
+                      ]
+                    },
+                    "itemSchema": {},
+                    "description": "",
+                    "contentType": "json",
+                    "mediaType": ""
+                  },
+                  {
+                    "id": "900000014",
+                    "code": 404,
+                    "name": "Não encontrado",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "description": "mensagem de erro em pt-BR"
+                        }
+                      },
+                      "x-apidog-orders": ["error"]
+                    },
+                    "itemSchema": {},
+                    "description": "",
+                    "contentType": "json",
+                    "mediaType": ""
+                  },
+                  {
+                    "id": "900000015",
+                    "code": 401,
+                    "name": "Não autenticado",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "description": "mensagem de erro em pt-BR"
+                        }
+                      },
+                      "x-apidog-orders": ["error"]
+                    },
+                    "itemSchema": {},
+                    "description": "",
+                    "contentType": "json",
+                    "mediaType": ""
+                  }
+                ],
+                "responseExamples": [
+                  {
+                    "name": "OK",
+                    "data": "{\"id\": \"3\", \"roomId\": \"16\", \"roomName\": \"Sala 14\", \"createdAt\": \"2026-08-18T21:16:05.000Z\", \"sensors\": [{\"port\": 0, \"enabled\": true}, {\"port\": 1, \"enabled\": true}], \"tempMin\": 18, \"tempMax\": 28, \"humidityMin\": 30, \"humidityMax\": 70}",
+                    "responseId": "900000013",
+                    "description": "",
+                    "oasKey": "",
+                    "oasExtensions": ""
+                  },
+                  {
+                    "name": "Não encontrado",
+                    "data": "{\"error\": \"ESP não encontrado\"}",
+                    "responseId": "900000014",
+                    "description": "",
+                    "oasKey": "",
+                    "oasExtensions": ""
+                  },
+                  {
+                    "name": "Não autenticado",
+                    "data": "{\"error\": \"Token não fornecido\"}",
+                    "responseId": "900000015",
+                    "description": "",
+                    "oasKey": "",
+                    "oasExtensions": ""
+                  }
+                ],
+                "requestBody": {
+                  "type": "none",
+                  "parameters": [],
+                  "jsonSchema": {},
+                  "examples": [],
+                  "mediaType": "",
+                  "oasExtensions": "",
+                  "required": false,
+                  "additionalContentTypes": []
+                },
+                "description": "",
+                "tags": [],
+                "status": "developing",
+                "serverId": "",
+                "operationId": "",
+                "sourceUrl": "",
+                "ordering": 33,
+                "cases": [],
+                "mocks": [],
+                "customApiFields": "{}",
+                "advancedSettings": {
+                  "disabledSystemHeaders": {}
+                },
+                "mockScript": {},
+                "codeSamples": [],
+                "commonResponseStatus": {},
+                "responseChildren": [],
+                "visibility": "INHERITED",
+                "moduleId": 1419552,
+                "oasExtensions": "",
+                "type": "http",
+                "preProcessors": [],
+                "postProcessors": [],
+                "inheritPostProcessors": {},
+                "inheritPreProcessors": {}
+              }
+            },
+            {
+              "name": "Atualizar ESP",
+              "api": {
+                "id": "900000016",
+                "method": "put",
+                "path": "/esp/{id}",
+                "parameters": {
+                  "path": [
+                    {
+                      "id": "id#0",
+                      "name": "id",
+                      "required": true,
+                      "enable": true,
+                      "description": "id do ESP",
+                      "example": "3",
+                      "type": "string",
+                      "omitGeneratedExample": false
+                    }
+                  ],
+                  "query": [],
+                  "cookie": [],
+                  "header": [
+                    {
+                      "id": "h_authorization",
+                      "name": "Authorization",
+                      "required": true,
+                      "enable": true,
+                      "description": "Bearer <JWT> devolvido pelo login",
+                      "example": "Bearer {{access_token}}",
+                      "type": "string",
+                      "omitGeneratedExample": false
+                    },
+                    {
+                      "id": "h_x_tenant",
+                      "name": "X-Tenant",
+                      "required": false,
+                      "enable": false,
+                      "description": "só admin: opera no schema de outro tenant (slug)",
+                      "example": "outra_empresa",
+                      "type": "string",
+                      "omitGeneratedExample": false
+                    }
+                  ]
+                },
+                "auth": {},
+                "securityScheme": {},
+                "commonParameters": {
+                  "query": [],
+                  "body": [],
+                  "cookie": [],
+                  "header": []
+                },
+                "responses": [
+                  {
+                    "id": "900000017",
+                    "code": 200,
+                    "name": "OK",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "description": "id do ESP"
+                        },
+                        "roomId": {
+                          "type": ["string", "null"],
+                          "description": "id da sala do ESP"
+                        },
+                        "roomName": {
+                          "type": ["string", "null"],
+                          "description": "nome da sala do ESP"
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "description": "data de cadastro"
+                        },
+                        "sensors": {
+                          "type": "array",
+                          "description": "portas cadastradas",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "port": {
+                                "type": "integer",
+                                "description": ""
+                              },
+                              "enabled": {
+                                "type": "boolean",
+                                "description": ""
+                              }
+                            },
+                            "x-apidog-orders": ["port", "enabled"]
+                          }
+                        },
+                        "tempMin": {
+                          "type": ["number", "null"],
+                          "description": "limite efetivo (ESP > sala)"
+                        },
+                        "tempMax": {
+                          "type": ["number", "null"],
+                          "description": ""
+                        },
+                        "humidityMin": {
+                          "type": ["number", "null"],
+                          "description": ""
+                        },
+                        "humidityMax": {
+                          "type": ["number", "null"],
+                          "description": ""
+                        }
+                      },
+                      "x-apidog-orders": [
+                        "id",
+                        "roomId",
+                        "roomName",
+                        "createdAt",
+                        "sensors",
+                        "tempMin",
+                        "tempMax",
+                        "humidityMin",
+                        "humidityMax"
+                      ]
+                    },
+                    "itemSchema": {},
+                    "description": "",
+                    "contentType": "json",
+                    "mediaType": ""
+                  },
+                  {
+                    "id": "900000018",
+                    "code": 404,
+                    "name": "Não encontrado",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "description": "mensagem de erro em pt-BR"
+                        }
+                      },
+                      "x-apidog-orders": ["error"]
+                    },
+                    "itemSchema": {},
+                    "description": "",
+                    "contentType": "json",
+                    "mediaType": ""
+                  },
+                  {
+                    "id": "900000019",
+                    "code": 401,
+                    "name": "Não autenticado",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "description": "mensagem de erro em pt-BR"
+                        }
+                      },
+                      "x-apidog-orders": ["error"]
+                    },
+                    "itemSchema": {},
+                    "description": "",
+                    "contentType": "json",
+                    "mediaType": ""
+                  },
+                  {
+                    "id": "900000020",
+                    "code": 403,
+                    "name": "Permissão insuficiente",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "description": "mensagem de erro em pt-BR"
+                        }
+                      },
+                      "x-apidog-orders": ["error"]
+                    },
+                    "itemSchema": {},
+                    "description": "",
+                    "contentType": "json",
+                    "mediaType": ""
+                  }
+                ],
+                "responseExamples": [
+                  {
+                    "name": "OK",
+                    "data": "{\"id\": \"3\", \"roomId\": \"16\", \"roomName\": \"Sala 14\", \"createdAt\": \"2026-08-18T21:16:05.000Z\", \"sensors\": [{\"port\": 0, \"enabled\": true}, {\"port\": 1, \"enabled\": true}], \"tempMin\": 18, \"tempMax\": 28, \"humidityMin\": 30, \"humidityMax\": 70}",
+                    "responseId": "900000017",
+                    "description": "",
+                    "oasKey": "",
+                    "oasExtensions": ""
+                  },
+                  {
+                    "name": "Não encontrado",
+                    "data": "{\"error\": \"ESP não encontrado\"}",
+                    "responseId": "900000018",
+                    "description": "",
+                    "oasKey": "",
+                    "oasExtensions": ""
+                  },
+                  {
+                    "name": "Não autenticado",
+                    "data": "{\"error\": \"Token não fornecido\"}",
+                    "responseId": "900000019",
+                    "description": "",
+                    "oasKey": "",
+                    "oasExtensions": ""
+                  },
+                  {
+                    "name": "Permissão insuficiente",
+                    "data": "{\"error\": \"Permissão insuficiente\"}",
+                    "responseId": "900000020",
+                    "description": "",
+                    "oasKey": "",
+                    "oasExtensions": ""
+                  }
+                ],
+                "requestBody": {
+                  "type": "application/json",
+                  "parameters": [],
+                  "jsonSchema": {
+                    "type": "object",
+                    "properties": {
+                      "roomId": {
+                        "type": ["string", "null"],
+                        "description": "id da sala (opcional)"
+                      },
+                      "tempMin": {
+                        "type": "number",
+                        "description": "limite do ESP; se igual ao da sala, não é gravado"
+                      },
+                      "tempMax": {
+                        "type": "number",
+                        "description": ""
+                      },
+                      "humidityMin": {
+                        "type": "number",
+                        "description": ""
+                      },
+                      "humidityMax": {
+                        "type": "number",
+                        "description": ""
+                      }
+                    },
+                    "x-apidog-orders": [
+                      "roomId",
+                      "tempMin",
+                      "tempMax",
+                      "humidityMin",
+                      "humidityMax"
+                    ]
+                  },
+                  "examples": [
+                    {
+                      "mediaType": "application/json",
+                      "value": "{\n    \"roomId\": \"17\",\n    \"tempMax\": 25\n}"
+                    }
+                  ],
+                  "mediaType": "",
+                  "oasExtensions": "",
+                  "required": true,
+                  "additionalContentTypes": []
+                },
+                "description": "Campos ausentes são preservados; limites do ESP são criados ou atualizados (upsert). Ao trocar roomId, os sensores que estavam na sala antiga do ESP passam para a nova.",
+                "tags": [],
+                "status": "developing",
+                "serverId": "",
+                "operationId": "",
+                "sourceUrl": "",
+                "ordering": 34,
+                "cases": [],
+                "mocks": [],
+                "customApiFields": "{}",
+                "advancedSettings": {
+                  "disabledSystemHeaders": {}
+                },
+                "mockScript": {},
+                "codeSamples": [],
+                "commonResponseStatus": {},
+                "responseChildren": [],
+                "visibility": "INHERITED",
+                "moduleId": 1419552,
+                "oasExtensions": "",
+                "type": "http",
+                "preProcessors": [],
+                "postProcessors": [],
+                "inheritPostProcessors": {},
+                "inheritPreProcessors": {}
+              }
+            },
+            {
+              "name": "Remover ESP",
+              "api": {
+                "id": "900000021",
+                "method": "delete",
+                "path": "/esp/{id}",
+                "parameters": {
+                  "path": [
+                    {
+                      "id": "id#0",
+                      "name": "id",
+                      "required": true,
+                      "enable": true,
+                      "description": "id do ESP",
+                      "example": "3",
+                      "type": "string",
+                      "omitGeneratedExample": false
+                    }
+                  ],
+                  "query": [],
+                  "cookie": [],
+                  "header": [
+                    {
+                      "id": "h_authorization",
+                      "name": "Authorization",
+                      "required": true,
+                      "enable": true,
+                      "description": "Bearer <JWT> devolvido pelo login",
+                      "example": "Bearer {{access_token}}",
+                      "type": "string",
+                      "omitGeneratedExample": false
+                    },
+                    {
+                      "id": "h_x_tenant",
+                      "name": "X-Tenant",
+                      "required": false,
+                      "enable": false,
+                      "description": "só admin: opera no schema de outro tenant (slug)",
+                      "example": "outra_empresa",
+                      "type": "string",
+                      "omitGeneratedExample": false
+                    }
+                  ]
+                },
+                "auth": {},
+                "securityScheme": {},
+                "commonParameters": {
+                  "query": [],
+                  "body": [],
+                  "cookie": [],
+                  "header": []
+                },
+                "responses": [
+                  {
+                    "id": "900000022",
+                    "code": 200,
+                    "name": "OK",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "string",
+                          "description": ""
+                        }
+                      },
+                      "x-apidog-orders": ["message"]
+                    },
+                    "itemSchema": {},
+                    "description": "",
+                    "contentType": "json",
+                    "mediaType": ""
+                  },
+                  {
+                    "id": "900000023",
+                    "code": 404,
+                    "name": "Não encontrado",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "description": "mensagem de erro em pt-BR"
+                        }
+                      },
+                      "x-apidog-orders": ["error"]
+                    },
+                    "itemSchema": {},
+                    "description": "",
+                    "contentType": "json",
+                    "mediaType": ""
+                  },
+                  {
+                    "id": "900000024",
+                    "code": 401,
+                    "name": "Não autenticado",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "description": "mensagem de erro em pt-BR"
+                        }
+                      },
+                      "x-apidog-orders": ["error"]
+                    },
+                    "itemSchema": {},
+                    "description": "",
+                    "contentType": "json",
+                    "mediaType": ""
+                  },
+                  {
+                    "id": "900000025",
+                    "code": 403,
+                    "name": "Permissão insuficiente",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "description": "mensagem de erro em pt-BR"
+                        }
+                      },
+                      "x-apidog-orders": ["error"]
+                    },
+                    "itemSchema": {},
+                    "description": "",
+                    "contentType": "json",
+                    "mediaType": ""
+                  }
+                ],
+                "responseExamples": [
+                  {
+                    "name": "OK",
+                    "data": "{\"message\": \"ESP removido com sucesso\"}",
+                    "responseId": "900000022",
+                    "description": "",
+                    "oasKey": "",
+                    "oasExtensions": ""
+                  },
+                  {
+                    "name": "Não encontrado",
+                    "data": "{\"error\": \"ESP não encontrado\"}",
+                    "responseId": "900000023",
+                    "description": "",
+                    "oasKey": "",
+                    "oasExtensions": ""
+                  },
+                  {
+                    "name": "Não autenticado",
+                    "data": "{\"error\": \"Token não fornecido\"}",
+                    "responseId": "900000024",
+                    "description": "",
+                    "oasKey": "",
+                    "oasExtensions": ""
+                  },
+                  {
+                    "name": "Permissão insuficiente",
+                    "data": "{\"error\": \"Permissão insuficiente\"}",
+                    "responseId": "900000025",
+                    "description": "",
+                    "oasKey": "",
+                    "oasExtensions": ""
+                  }
+                ],
+                "requestBody": {
+                  "type": "none",
+                  "parameters": [],
+                  "jsonSchema": {},
+                  "examples": [],
+                  "mediaType": "",
+                  "oasExtensions": "",
+                  "required": false,
+                  "additionalContentTypes": []
+                },
+                "description": "Remove o ESP e, em cascata, os sensores dele com leituras e limites. Alertas ficam no histórico com espId/sensorPort nulos.",
+                "tags": [],
+                "status": "developing",
+                "serverId": "",
+                "operationId": "",
+                "sourceUrl": "",
+                "ordering": 35,
+                "cases": [],
+                "mocks": [],
+                "customApiFields": "{}",
+                "advancedSettings": {
+                  "disabledSystemHeaders": {}
+                },
+                "mockScript": {},
+                "codeSamples": [],
+                "commonResponseStatus": {},
+                "responseChildren": [],
+                "visibility": "INHERITED",
+                "moduleId": 1419552,
+                "oasExtensions": "",
+                "type": "http",
+                "preProcessors": [],
+                "postProcessors": [],
+                "inheritPostProcessors": {},
+                "inheritPreProcessors": {}
+              }
+            }
+          ]
+        },
+        {
           "name": "Sensores",
           "id": 10120934,
           "auth": {},
           "securityScheme": {},
           "parentId": 0,
           "serverId": "",
-          "description": "Dispositivos instalados. Limite do sensor sobrepõe o limite da sala. Leitura: qualquer papel. Escrita: admin, owner ou editor.",
+          "description": "Sensor = porta de um ESP; a chave é composta (espId, port). Limite do sensor sobrepõe o do ESP, que sobrepõe o da sala. Leitura: qualquer papel. Escrita: admin, owner ou editor.",
           "identityPattern": {
             "httpApi": {
               "type": "inherit",
@@ -5121,13 +6498,17 @@
                     "jsonSchema": {
                       "type": "object",
                       "properties": {
-                        "id": {
+                        "espId": {
                           "type": "string",
-                          "description": "id do sensor"
+                          "description": "id do ESP (parte da chave)"
                         },
-                        "identifier": {
-                          "type": ["string", "null"],
-                          "description": "identificador gravado no dispositivo"
+                        "port": {
+                          "type": "integer",
+                          "description": "porta do sensor no ESP (parte da chave)"
+                        },
+                        "enabled": {
+                          "type": "boolean",
+                          "description": "sensor desabilitado recusa leituras"
                         },
                         "roomId": {
                           "type": ["string", "null"],
@@ -5143,7 +6524,7 @@
                         },
                         "tempMin": {
                           "type": ["number", "null"],
-                          "description": "limite efetivo (do sensor ou herdado da sala)"
+                          "description": "limite efetivo (sensor > ESP > sala)"
                         },
                         "tempMax": {
                           "type": ["number", "null"],
@@ -5159,8 +6540,9 @@
                         }
                       },
                       "x-apidog-orders": [
-                        "id",
-                        "identifier",
+                        "espId",
+                        "port",
+                        "enabled",
                         "roomId",
                         "roomName",
                         "createdAt",
@@ -5198,7 +6580,7 @@
                   {
                     "id": "111208566",
                     "code": 404,
-                    "name": "Sala inexistente",
+                    "name": "ESP inexistente",
                     "headers": [],
                     "jsonSchema": {
                       "type": "object",
@@ -5218,7 +6600,7 @@
                   {
                     "id": "175882664",
                     "code": 409,
-                    "name": "Identifier duplicado",
+                    "name": "Porta ocupada",
                     "headers": [],
                     "jsonSchema": {
                       "type": "object",
@@ -5279,7 +6661,7 @@
                 "responseExamples": [
                   {
                     "name": "Criado",
-                    "data": "{\"id\": \"8\", \"identifier\": \"ESP32-SALA-14\", \"roomId\": \"16\", \"roomName\": \"Sala 14\", \"createdAt\": \"2026-08-18T21:16:09.331Z\", \"tempMin\": 18, \"tempMax\": 28, \"humidityMin\": 30, \"humidityMax\": 70}",
+                    "data": "{\"espId\": \"3\", \"port\": 0, \"enabled\": true, \"roomId\": \"16\", \"roomName\": \"Sala 14\", \"createdAt\": \"2026-08-18T21:16:09.331Z\", \"tempMin\": 18, \"tempMax\": 28, \"humidityMin\": 30, \"humidityMax\": 70}",
                     "responseId": "122638033",
                     "description": "",
                     "oasKey": "",
@@ -5287,23 +6669,23 @@
                   },
                   {
                     "name": "Campos obrigatórios",
-                    "data": "{\"error\": \"Campos obrigatórios faltando: name, roomId\"}",
+                    "data": "{\"error\": \"Campos obrigatórios faltando: espId, port\"}",
                     "responseId": "158572222",
                     "description": "",
                     "oasKey": "",
                     "oasExtensions": ""
                   },
                   {
-                    "name": "Sala inexistente",
-                    "data": "{\"error\": \"Sala não encontrada\"}",
+                    "name": "ESP inexistente",
+                    "data": "{\"error\": \"ESP não encontrado\"}",
                     "responseId": "111208566",
                     "description": "",
                     "oasKey": "",
                     "oasExtensions": ""
                   },
                   {
-                    "name": "Identifier duplicado",
-                    "data": "{\"error\": \"Já existe um sensor com esse nome\"}",
+                    "name": "Porta ocupada",
+                    "data": "{\"error\": \"Já existe um sensor nessa porta do ESP\"}",
                     "responseId": "175882664",
                     "description": "",
                     "oasKey": "",
@@ -5332,17 +6714,25 @@
                   "jsonSchema": {
                     "type": "object",
                     "properties": {
-                      "name": {
+                      "espId": {
                         "type": "string",
-                        "description": "vira o identifier do sensor (único)"
+                        "description": "id do ESP"
+                      },
+                      "port": {
+                        "type": "integer",
+                        "description": "porta do sensor no ESP (inteiro >= 0)"
                       },
                       "roomId": {
                         "type": "string",
-                        "description": "id da sala"
+                        "description": "opcional; default é a sala do ESP"
+                      },
+                      "enabled": {
+                        "type": "boolean",
+                        "description": "default true"
                       },
                       "tempMin": {
                         "type": "number",
-                        "description": "limite específico do sensor; se igual ao da sala, não é gravado"
+                        "description": "limite específico do sensor; se igual ao herdado, não é gravado"
                       },
                       "tempMax": {
                         "type": "number",
@@ -5357,20 +6747,22 @@
                         "description": ""
                       }
                     },
-                    "required": ["name", "roomId"],
                     "x-apidog-orders": [
-                      "name",
+                      "espId",
+                      "port",
                       "roomId",
+                      "enabled",
                       "tempMin",
                       "tempMax",
                       "humidityMin",
                       "humidityMax"
-                    ]
+                    ],
+                    "required": ["espId", "port"]
                   },
                   "examples": [
                     {
                       "mediaType": "application/json",
-                      "value": "{\n    \"name\": \"ESP32-SALA-14\",\n    \"roomId\": \"16\",\n    \"tempMax\": 26\n}"
+                      "value": "{\n    \"espId\": \"3\",\n    \"port\": 0,\n    \"tempMax\": 26\n}"
                     }
                   ],
                   "mediaType": "",
@@ -5378,7 +6770,7 @@
                   "required": true,
                   "additionalContentTypes": []
                 },
-                "description": "Só grava limite próprio quando o valor difere do limite da sala.",
+                "description": "Cadastra a porta `port` do ESP `espId`. Sem roomId, o sensor fica na sala do ESP. Só grava limite próprio quando o valor difere do herdado (ESP ou sala).",
                 "tags": [],
                 "status": "developing",
                 "serverId": "",
@@ -5425,12 +6817,22 @@
                       "omitGeneratedExample": false
                     },
                     {
-                      "id": "q_q",
-                      "name": "q",
+                      "id": "q_espId",
+                      "name": "espId",
                       "required": false,
                       "enable": true,
-                      "description": "busca pelo identifier",
-                      "example": "ESP32",
+                      "description": "filtra por ESP",
+                      "example": "3",
+                      "type": "string",
+                      "omitGeneratedExample": false
+                    },
+                    {
+                      "id": "q_enabled",
+                      "name": "enabled",
+                      "required": false,
+                      "enable": true,
+                      "description": "true | false",
+                      "example": "true",
                       "type": "string",
                       "omitGeneratedExample": false
                     },
@@ -5459,8 +6861,8 @@
                       "name": "sortBy",
                       "required": false,
                       "enable": true,
-                      "description": "ordenação: id | identifier | createdAt | roomName",
-                      "example": "identifier",
+                      "description": "ordenação: espId | port | enabled | createdAt | roomName",
+                      "example": "espId",
                       "type": "string",
                       "omitGeneratedExample": false
                     },
@@ -5521,13 +6923,17 @@
                           "items": {
                             "type": "object",
                             "properties": {
-                              "id": {
+                              "espId": {
                                 "type": "string",
-                                "description": "id do sensor"
+                                "description": "id do ESP (parte da chave)"
                               },
-                              "identifier": {
-                                "type": ["string", "null"],
-                                "description": "identificador gravado no dispositivo"
+                              "port": {
+                                "type": "integer",
+                                "description": "porta do sensor no ESP (parte da chave)"
+                              },
+                              "enabled": {
+                                "type": "boolean",
+                                "description": "sensor desabilitado recusa leituras"
                               },
                               "roomId": {
                                 "type": ["string", "null"],
@@ -5543,7 +6949,7 @@
                               },
                               "tempMin": {
                                 "type": ["number", "null"],
-                                "description": "limite efetivo (do sensor ou herdado da sala)"
+                                "description": "limite efetivo (sensor > ESP > sala)"
                               },
                               "tempMax": {
                                 "type": ["number", "null"],
@@ -5559,8 +6965,9 @@
                               }
                             },
                             "x-apidog-orders": [
-                              "id",
-                              "identifier",
+                              "espId",
+                              "port",
+                              "enabled",
                               "roomId",
                               "roomName",
                               "createdAt",
@@ -5640,7 +7047,7 @@
                 "responseExamples": [
                   {
                     "name": "OK",
-                    "data": "{\"data\": [{\"id\": \"8\", \"identifier\": \"ESP32-SALA-14\", \"roomId\": \"16\", \"roomName\": \"Sala 14\", \"createdAt\": \"2026-08-18T21:16:09.331Z\", \"tempMin\": 18, \"tempMax\": 28, \"humidityMin\": 30, \"humidityMax\": 70}], \"meta\": {\"page\": 1, \"pageSize\": 50, \"total\": 1, \"totalPages\": 1, \"sortBy\": \"identifier\", \"sortOrder\": \"asc\"}}",
+                    "data": "{\"data\": [{\"espId\": \"3\", \"port\": 0, \"enabled\": true, \"roomId\": \"16\", \"roomName\": \"Sala 14\", \"createdAt\": \"2026-08-18T21:16:09.331Z\", \"tempMin\": 18, \"tempMax\": 28, \"humidityMin\": 30, \"humidityMax\": 70}], \"meta\": {\"page\": 1, \"pageSize\": 50, \"total\": 1, \"totalPages\": 1, \"sortBy\": \"espId\", \"sortOrder\": \"asc\"}}",
                     "responseId": "179477251",
                     "description": "",
                     "oasKey": "",
@@ -5665,7 +7072,7 @@
                   "required": false,
                   "additionalContentTypes": []
                 },
-                "description": "",
+                "description": "Filtros: roomId, espId, enabled.",
                 "tags": [],
                 "status": "developing",
                 "serverId": "",
@@ -5697,15 +7104,26 @@
               "api": {
                 "id": "41993775",
                 "method": "get",
-                "path": "/sensor/{id}",
+                "path": "/sensor/{espId}/{port}",
                 "parameters": {
                   "path": [
                     {
-                      "id": "id#0",
-                      "name": "id",
+                      "id": "espId#0",
+                      "name": "espId",
                       "required": true,
                       "enable": true,
-                      "description": "id do sensor",
+                      "description": "id do ESP",
+                      "example": "3",
+                      "type": "string",
+                      "omitGeneratedExample": false
+                    },
+                    {
+                      "id": "port#0",
+                      "name": "port",
+                      "required": true,
+                      "enable": true,
+                      "description": "porta do sensor no ESP",
+                      "example": "0",
                       "type": "string",
                       "omitGeneratedExample": false
                     }
@@ -5752,13 +7170,17 @@
                     "jsonSchema": {
                       "type": "object",
                       "properties": {
-                        "id": {
+                        "espId": {
                           "type": "string",
-                          "description": "id do sensor"
+                          "description": "id do ESP (parte da chave)"
                         },
-                        "identifier": {
-                          "type": ["string", "null"],
-                          "description": "identificador gravado no dispositivo"
+                        "port": {
+                          "type": "integer",
+                          "description": "porta do sensor no ESP (parte da chave)"
+                        },
+                        "enabled": {
+                          "type": "boolean",
+                          "description": "sensor desabilitado recusa leituras"
                         },
                         "roomId": {
                           "type": ["string", "null"],
@@ -5774,7 +7196,7 @@
                         },
                         "tempMin": {
                           "type": ["number", "null"],
-                          "description": "limite efetivo (do sensor ou herdado da sala)"
+                          "description": "limite efetivo (sensor > ESP > sala)"
                         },
                         "tempMax": {
                           "type": ["number", "null"],
@@ -5790,8 +7212,9 @@
                         }
                       },
                       "x-apidog-orders": [
-                        "id",
-                        "identifier",
+                        "espId",
+                        "port",
+                        "enabled",
                         "roomId",
                         "roomName",
                         "createdAt",
@@ -5850,7 +7273,7 @@
                 "responseExamples": [
                   {
                     "name": "OK",
-                    "data": "{\"id\": \"8\", \"identifier\": \"ESP32-SALA-14\", \"roomId\": \"16\", \"roomName\": \"Sala 14\", \"createdAt\": \"2026-08-18T21:16:09.331Z\", \"tempMin\": 18, \"tempMax\": 28, \"humidityMin\": 30, \"humidityMax\": 70}",
+                    "data": "{\"espId\": \"3\", \"port\": 0, \"enabled\": true, \"roomId\": \"16\", \"roomName\": \"Sala 14\", \"createdAt\": \"2026-08-18T21:16:09.331Z\", \"tempMin\": 18, \"tempMax\": 28, \"humidityMin\": 30, \"humidityMax\": 70}",
                     "responseId": "110906589",
                     "description": "",
                     "oasKey": "",
@@ -5954,8 +7377,8 @@
                       "name": "sortBy",
                       "required": false,
                       "enable": true,
-                      "description": "ordenação: id | identifier | createdAt | roomName",
-                      "example": "identifier",
+                      "description": "ordenação: espId | port | enabled | createdAt | roomName",
+                      "example": "espId",
                       "type": "string",
                       "omitGeneratedExample": false
                     },
@@ -6016,13 +7439,17 @@
                           "items": {
                             "type": "object",
                             "properties": {
-                              "id": {
+                              "espId": {
                                 "type": "string",
-                                "description": "id do sensor"
+                                "description": "id do ESP (parte da chave)"
                               },
-                              "identifier": {
-                                "type": ["string", "null"],
-                                "description": "identificador gravado no dispositivo"
+                              "port": {
+                                "type": "integer",
+                                "description": "porta do sensor no ESP (parte da chave)"
+                              },
+                              "enabled": {
+                                "type": "boolean",
+                                "description": "sensor desabilitado recusa leituras"
                               },
                               "roomId": {
                                 "type": ["string", "null"],
@@ -6038,7 +7465,7 @@
                               },
                               "tempMin": {
                                 "type": ["number", "null"],
-                                "description": "limite efetivo (do sensor ou herdado da sala)"
+                                "description": "limite efetivo (sensor > ESP > sala)"
                               },
                               "tempMax": {
                                 "type": ["number", "null"],
@@ -6054,8 +7481,9 @@
                               }
                             },
                             "x-apidog-orders": [
-                              "id",
-                              "identifier",
+                              "espId",
+                              "port",
+                              "enabled",
                               "roomId",
                               "roomName",
                               "createdAt",
@@ -6155,7 +7583,7 @@
                 "responseExamples": [
                   {
                     "name": "OK",
-                    "data": "{\"data\": [{\"id\": \"8\", \"identifier\": \"ESP32-SALA-14\", \"roomId\": \"16\", \"roomName\": \"Sala 14\", \"createdAt\": \"2026-08-18T21:16:09.331Z\", \"tempMin\": 18, \"tempMax\": 28, \"humidityMin\": 30, \"humidityMax\": 70}], \"meta\": {\"page\": 1, \"pageSize\": 50, \"total\": 1, \"totalPages\": 1, \"sortBy\": \"identifier\", \"sortOrder\": \"asc\"}}",
+                    "data": "{\"data\": [{\"espId\": \"3\", \"port\": 0, \"enabled\": true, \"roomId\": \"16\", \"roomName\": \"Sala 14\", \"createdAt\": \"2026-08-18T21:16:09.331Z\", \"tempMin\": 18, \"tempMax\": 28, \"humidityMin\": 30, \"humidityMax\": 70}], \"meta\": {\"page\": 1, \"pageSize\": 50, \"total\": 1, \"totalPages\": 1, \"sortBy\": \"espId\", \"sortOrder\": \"asc\"}}",
                     "responseId": "131749533",
                     "description": "",
                     "oasKey": "",
@@ -6220,15 +7648,26 @@
               "api": {
                 "id": "41993777",
                 "method": "put",
-                "path": "/sensor/{id}",
+                "path": "/sensor/{espId}/{port}",
                 "parameters": {
                   "path": [
                     {
-                      "id": "id#0",
-                      "name": "id",
+                      "id": "espId#0",
+                      "name": "espId",
                       "required": true,
                       "enable": true,
-                      "description": "id do sensor",
+                      "description": "id do ESP",
+                      "example": "3",
+                      "type": "string",
+                      "omitGeneratedExample": false
+                    },
+                    {
+                      "id": "port#0",
+                      "name": "port",
+                      "required": true,
+                      "enable": true,
+                      "description": "porta do sensor no ESP",
+                      "example": "0",
                       "type": "string",
                       "omitGeneratedExample": false
                     }
@@ -6275,13 +7714,17 @@
                     "jsonSchema": {
                       "type": "object",
                       "properties": {
-                        "id": {
+                        "espId": {
                           "type": "string",
-                          "description": "id do sensor"
+                          "description": "id do ESP (parte da chave)"
                         },
-                        "identifier": {
-                          "type": ["string", "null"],
-                          "description": "identificador gravado no dispositivo"
+                        "port": {
+                          "type": "integer",
+                          "description": "porta do sensor no ESP (parte da chave)"
+                        },
+                        "enabled": {
+                          "type": "boolean",
+                          "description": "sensor desabilitado recusa leituras"
                         },
                         "roomId": {
                           "type": ["string", "null"],
@@ -6297,7 +7740,7 @@
                         },
                         "tempMin": {
                           "type": ["number", "null"],
-                          "description": "limite efetivo (do sensor ou herdado da sala)"
+                          "description": "limite efetivo (sensor > ESP > sala)"
                         },
                         "tempMax": {
                           "type": ["number", "null"],
@@ -6313,8 +7756,9 @@
                         }
                       },
                       "x-apidog-orders": [
-                        "id",
-                        "identifier",
+                        "espId",
+                        "port",
+                        "enabled",
                         "roomId",
                         "roomName",
                         "createdAt",
@@ -6333,26 +7777,6 @@
                     "id": "133132251",
                     "code": 404,
                     "name": "Não encontrado",
-                    "headers": [],
-                    "jsonSchema": {
-                      "type": "object",
-                      "properties": {
-                        "error": {
-                          "type": "string",
-                          "description": "mensagem de erro em pt-BR"
-                        }
-                      },
-                      "x-apidog-orders": ["error"]
-                    },
-                    "itemSchema": {},
-                    "description": "",
-                    "contentType": "json",
-                    "mediaType": ""
-                  },
-                  {
-                    "id": "117342995",
-                    "code": 409,
-                    "name": "Identifier duplicado",
                     "headers": [],
                     "jsonSchema": {
                       "type": "object",
@@ -6408,12 +7832,32 @@
                     "description": "",
                     "contentType": "json",
                     "mediaType": ""
+                  },
+                  {
+                    "id": "900000001",
+                    "code": 400,
+                    "name": "Body inválido",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "description": "mensagem de erro em pt-BR"
+                        }
+                      },
+                      "x-apidog-orders": ["error"]
+                    },
+                    "itemSchema": {},
+                    "description": "",
+                    "contentType": "json",
+                    "mediaType": ""
                   }
                 ],
                 "responseExamples": [
                   {
                     "name": "OK",
-                    "data": "{\"id\": \"8\", \"identifier\": \"ESP32-SALA-14\", \"roomId\": \"16\", \"roomName\": \"Sala 14\", \"createdAt\": \"2026-08-18T21:16:09.331Z\", \"tempMin\": 18, \"tempMax\": 28, \"humidityMin\": 30, \"humidityMax\": 70}",
+                    "data": "{\"espId\": \"3\", \"port\": 0, \"enabled\": true, \"roomId\": \"16\", \"roomName\": \"Sala 14\", \"createdAt\": \"2026-08-18T21:16:09.331Z\", \"tempMin\": 18, \"tempMax\": 28, \"humidityMin\": 30, \"humidityMax\": 70}",
                     "responseId": "153271277",
                     "description": "",
                     "oasKey": "",
@@ -6423,14 +7867,6 @@
                     "name": "Não encontrado",
                     "data": "{\"error\": \"Sensor não encontrado\"}",
                     "responseId": "133132251",
-                    "description": "",
-                    "oasKey": "",
-                    "oasExtensions": ""
-                  },
-                  {
-                    "name": "Identifier duplicado",
-                    "data": "{\"error\": \"Já existe um sensor com esse nome\"}",
-                    "responseId": "117342995",
                     "description": "",
                     "oasKey": "",
                     "oasExtensions": ""
@@ -6450,6 +7886,14 @@
                     "description": "",
                     "oasKey": "",
                     "oasExtensions": ""
+                  },
+                  {
+                    "name": "Body inválido",
+                    "data": "{\"error\": \"enabled deve ser booleano\"}",
+                    "responseId": "900000001",
+                    "description": "",
+                    "oasKey": "",
+                    "oasExtensions": ""
                   }
                 ],
                 "requestBody": {
@@ -6458,17 +7902,17 @@
                   "jsonSchema": {
                     "type": "object",
                     "properties": {
-                      "name": {
-                        "type": "string",
-                        "description": "vira o identifier do sensor (único)"
-                      },
                       "roomId": {
-                        "type": "string",
+                        "type": ["string", "null"],
                         "description": "id da sala"
+                      },
+                      "enabled": {
+                        "type": "boolean",
+                        "description": "false faz o POST /readings responder 409"
                       },
                       "tempMin": {
                         "type": "number",
-                        "description": "limite específico do sensor; se igual ao da sala, não é gravado"
+                        "description": "limite específico do sensor; se igual ao herdado, não é gravado"
                       },
                       "tempMax": {
                         "type": "number",
@@ -6483,10 +7927,9 @@
                         "description": ""
                       }
                     },
-                    "required": ["name", "roomId"],
                     "x-apidog-orders": [
-                      "name",
                       "roomId",
+                      "enabled",
                       "tempMin",
                       "tempMax",
                       "humidityMin",
@@ -6496,7 +7939,7 @@
                   "examples": [
                     {
                       "mediaType": "application/json",
-                      "value": "{\n    \"name\": \"ESP32-SALA-14\",\n    \"roomId\": \"16\",\n    \"tempMax\": 25\n}"
+                      "value": "{\n    \"enabled\": false,\n    \"tempMax\": 25\n}"
                     }
                   ],
                   "mediaType": "",
@@ -6504,7 +7947,7 @@
                   "required": true,
                   "additionalContentTypes": []
                 },
-                "description": "Permite trocar o sensor de sala e ajustar os limites específicos.",
+                "description": "Troca a sala (roomId, aceita null), habilita/desabilita (enabled) e ajusta os limites específicos. ESP e porta não mudam: para mover, remova e cadastre de novo.",
                 "tags": [],
                 "status": "developing",
                 "serverId": "",
@@ -6536,15 +7979,26 @@
               "api": {
                 "id": "41993778",
                 "method": "delete",
-                "path": "/sensor/{id}",
+                "path": "/sensor/{espId}/{port}",
                 "parameters": {
                   "path": [
                     {
-                      "id": "id#0",
-                      "name": "id",
+                      "id": "espId#0",
+                      "name": "espId",
                       "required": true,
                       "enable": true,
-                      "description": "id do sensor",
+                      "description": "id do ESP",
+                      "example": "3",
+                      "type": "string",
+                      "omitGeneratedExample": false
+                    },
+                    {
+                      "id": "port#0",
+                      "name": "port",
+                      "required": true,
+                      "enable": true,
+                      "description": "porta do sensor no ESP",
+                      "example": "0",
                       "type": "string",
                       "omitGeneratedExample": false
                     }
@@ -6708,7 +8162,7 @@
                   "required": false,
                   "additionalContentTypes": []
                 },
-                "description": "Leituras e limites do sensor caem em cascata.",
+                "description": "Leituras e limites do sensor caem em cascata; alertas ficam com espId/sensorPort nulos.",
                 "tags": [],
                 "status": "developing",
                 "serverId": "",
@@ -6816,13 +8270,13 @@
                           "type": "string",
                           "description": ""
                         },
-                        "sensorId": {
+                        "espId": {
                           "type": "string",
-                          "description": ""
+                          "description": "id do ESP"
                         },
-                        "sensorIdentifier": {
-                          "type": ["string", "null"],
-                          "description": ""
+                        "sensorPort": {
+                          "type": "integer",
+                          "description": "porta do sensor no ESP"
                         },
                         "roomId": {
                           "type": ["string", "null"],
@@ -6887,8 +8341,8 @@
                       },
                       "x-apidog-orders": [
                         "id",
-                        "sensorId",
-                        "sensorIdentifier",
+                        "espId",
+                        "sensorPort",
                         "roomId",
                         "roomName",
                         "tempValue",
@@ -7042,12 +8496,32 @@
                     "description": "",
                     "contentType": "json",
                     "mediaType": ""
+                  },
+                  {
+                    "id": "900000002",
+                    "code": 409,
+                    "name": "Sensor desabilitado",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "description": "mensagem de erro em pt-BR"
+                        }
+                      },
+                      "x-apidog-orders": ["error"]
+                    },
+                    "itemSchema": {},
+                    "description": "",
+                    "contentType": "json",
+                    "mediaType": ""
                   }
                 ],
                 "responseExamples": [
                   {
                     "name": "Criada",
-                    "data": "{\"id\": \"42\", \"sensorId\": \"8\", \"sensorIdentifier\": \"ESP32-SALA-14\", \"roomId\": \"16\", \"roomName\": \"Sala 14\", \"tempValue\": 34.2, \"humValue\": 55, \"co2Value\": 612.8, \"recordedAt\": \"2026-08-18T21:16:12.401Z\", \"alerts\": [{\"id\": \"1\", \"alertType\": \"temperature_high\", \"value\": 34.2, \"message\": \"🚨 Temperatura acima do máximo em ESP32-SALA-14 (Sala 14): 34.20 °C (limite 28.00 °C)\", \"triggeredAt\": \"2026-08-18T21:16:12.465Z\"}]}",
+                    "data": "{\"id\": \"42\", \"espId\": \"3\", \"sensorPort\": 0, \"roomId\": \"16\", \"roomName\": \"Sala 14\", \"tempValue\": 34.2, \"humValue\": 55, \"co2Value\": 612.8, \"recordedAt\": \"2026-08-18T21:16:12.401Z\", \"alerts\": [{\"id\": \"1\", \"alertType\": \"temperature_high\", \"value\": 34.2, \"message\": \"🚨 Temperatura acima do máximo em ESP 3 porta 0 (Sala 14): 34.20 °C (limite 28.00 °C)\", \"triggeredAt\": \"2026-08-18T21:16:12.465Z\"}]}",
                     "responseId": "157085307",
                     "description": "",
                     "oasKey": "",
@@ -7055,7 +8529,7 @@
                   },
                   {
                     "name": "Sem identificação",
-                    "data": "{\"error\": \"Campos obrigatórios faltando: sensorId ou identifier\"}",
+                    "data": "{\"error\": \"Campos obrigatórios faltando: espId, port\"}",
                     "responseId": "113481445",
                     "description": "",
                     "oasKey": "",
@@ -7108,6 +8582,14 @@
                     "description": "",
                     "oasKey": "",
                     "oasExtensions": ""
+                  },
+                  {
+                    "name": "Sensor desabilitado",
+                    "data": "{\"error\": \"Sensor desabilitado\"}",
+                    "responseId": "900000002",
+                    "description": "",
+                    "oasKey": "",
+                    "oasExtensions": ""
                   }
                 ],
                 "requestBody": {
@@ -7116,13 +8598,13 @@
                   "jsonSchema": {
                     "type": "object",
                     "properties": {
-                      "identifier": {
+                      "espId": {
                         "type": "string",
-                        "description": "identifier gravado no dispositivo"
+                        "description": "id do ESP"
                       },
-                      "sensorId": {
-                        "type": "string",
-                        "description": "alternativa ao identifier"
+                      "port": {
+                        "type": "integer",
+                        "description": "porta do sensor no ESP"
                       },
                       "tempValue": {
                         "type": "number",
@@ -7142,18 +8624,19 @@
                       }
                     },
                     "x-apidog-orders": [
-                      "identifier",
-                      "sensorId",
+                      "espId",
+                      "port",
                       "tempValue",
                       "humValue",
                       "co2Value",
                       "recordedAt"
-                    ]
+                    ],
+                    "required": ["espId", "port"]
                   },
                   "examples": [
                     {
                       "mediaType": "application/json",
-                      "value": "{\n    \"identifier\": \"ESP32-SALA-14\",\n    \"tempValue\": 34.2,\n    \"humValue\": 55,\n    \"co2Value\": 612.8\n}"
+                      "value": "{\n    \"espId\": \"3\",\n    \"port\": 0,\n    \"tempValue\": 34.2,\n    \"humValue\": 55,\n    \"co2Value\": 612.8\n}"
                     }
                   ],
                   "mediaType": "",
@@ -7198,12 +8681,22 @@
                   "path": [],
                   "query": [
                     {
-                      "id": "q_sensorId",
-                      "name": "sensorId",
+                      "id": "q_espId",
+                      "name": "espId",
                       "required": false,
                       "enable": true,
-                      "description": "filtra por sensor",
-                      "example": "8",
+                      "description": "filtra por ESP",
+                      "example": "3",
+                      "type": "string",
+                      "omitGeneratedExample": false
+                    },
+                    {
+                      "id": "q_port",
+                      "name": "port",
+                      "required": false,
+                      "enable": true,
+                      "description": "filtra pela porta do sensor (use junto com espId)",
+                      "example": "0",
                       "type": "string",
                       "omitGeneratedExample": false
                     },
@@ -7272,7 +8765,7 @@
                       "name": "sortBy",
                       "required": false,
                       "enable": true,
-                      "description": "ordenação: id | recordedAt | tempValue | humValue | co2Value | sensorIdentifier",
+                      "description": "ordenação: id | recordedAt | tempValue | humValue | co2Value | espId | sensorPort",
                       "example": "recordedAt",
                       "type": "string",
                       "omitGeneratedExample": false
@@ -7338,13 +8831,13 @@
                                 "type": "string",
                                 "description": ""
                               },
-                              "sensorId": {
+                              "espId": {
                                 "type": "string",
-                                "description": ""
+                                "description": "id do ESP"
                               },
-                              "sensorIdentifier": {
-                                "type": ["string", "null"],
-                                "description": ""
+                              "sensorPort": {
+                                "type": "integer",
+                                "description": "porta do sensor no ESP"
                               },
                               "roomId": {
                                 "type": ["string", "null"],
@@ -7373,8 +8866,8 @@
                             },
                             "x-apidog-orders": [
                               "id",
-                              "sensorId",
-                              "sensorIdentifier",
+                              "espId",
+                              "sensorPort",
                               "roomId",
                               "roomName",
                               "tempValue",
@@ -7473,7 +8966,7 @@
                 "responseExamples": [
                   {
                     "name": "OK",
-                    "data": "{\"data\": [{\"id\": \"42\", \"sensorId\": \"8\", \"sensorIdentifier\": \"ESP32-SALA-14\", \"roomId\": \"16\", \"roomName\": \"Sala 14\", \"tempValue\": 22.5, \"humValue\": 55, \"co2Value\": 600, \"recordedAt\": \"2026-08-18T21:16:10.962Z\"}], \"meta\": {\"page\": 1, \"pageSize\": 50, \"total\": 1, \"totalPages\": 1, \"sortBy\": \"recordedAt\", \"sortOrder\": \"desc\"}}",
+                    "data": "{\"data\": [{\"id\": \"42\", \"espId\": \"3\", \"sensorPort\": 0, \"roomId\": \"16\", \"roomName\": \"Sala 14\", \"tempValue\": 22.5, \"humValue\": 55, \"co2Value\": 600, \"recordedAt\": \"2026-08-18T21:16:10.962Z\"}], \"meta\": {\"page\": 1, \"pageSize\": 50, \"total\": 1, \"totalPages\": 1, \"sortBy\": \"recordedAt\", \"sortOrder\": \"desc\"}}",
                     "responseId": "178600510",
                     "description": "",
                     "oasKey": "",
@@ -7481,7 +8974,7 @@
                   },
                   {
                     "name": "Filtro inválido",
-                    "data": "{\"error\": \"sensorId inválido\"}",
+                    "data": "{\"error\": \"espId inválido\"}",
                     "responseId": "149359263",
                     "description": "",
                     "oasKey": "",
@@ -7565,11 +9058,24 @@
                       "description": "Filtra por sala"
                     },
                     {
-                      "name": "sensorId",
+                      "id": "q_espId",
+                      "name": "espId",
                       "required": false,
+                      "enable": true,
+                      "description": "filtra por ESP",
+                      "example": "3",
                       "type": "string",
-                      "example": "7",
-                      "description": "Filtra por sensor"
+                      "omitGeneratedExample": false
+                    },
+                    {
+                      "id": "q_port",
+                      "name": "port",
+                      "required": false,
+                      "enable": true,
+                      "description": "filtra pela porta do sensor (use junto com espId)",
+                      "example": "0",
+                      "type": "string",
+                      "omitGeneratedExample": false
                     },
                     {
                       "name": "granularity",
@@ -7609,17 +9115,13 @@
                           "items": {
                             "type": "object",
                             "properties": {
-                              "id": {
-                                "type": "string",
-                                "description": ""
-                              },
-                              "sensorId": {
-                                "type": "string",
-                                "description": ""
-                              },
-                              "sensorIdentifier": {
+                              "espId": {
                                 "type": ["string", "null"],
-                                "description": ""
+                                "description": "id do ESP"
+                              },
+                              "sensorPort": {
+                                "type": ["integer", "null"],
+                                "description": "porta do sensor"
                               },
                               "roomId": {
                                 "type": ["string", "null"],
@@ -7629,71 +9131,115 @@
                                 "type": ["string", "null"],
                                 "description": ""
                               },
-                              "tempValue": {
-                                "type": ["number", "null"],
-                                "description": "temperatura em °C"
-                              },
-                              "humValue": {
-                                "type": ["number", "null"],
-                                "description": "umidade em %"
-                              },
-                              "co2Value": {
-                                "type": ["number", "null"],
-                                "description": "CO2 em ppm"
-                              },
-                              "recordedAt": {
+                              "periodStart": {
                                 "type": "string",
-                                "description": "momento da leitura"
+                                "description": "início do intervalo"
+                              },
+                              "tempCount": {
+                                "type": "integer",
+                                "description": ""
+                              },
+                              "tempSum": {
+                                "type": ["number", "null"],
+                                "description": ""
+                              },
+                              "tempSumSq": {
+                                "type": ["number", "null"],
+                                "description": ""
+                              },
+                              "tempMin": {
+                                "type": ["number", "null"],
+                                "description": ""
+                              },
+                              "tempMax": {
+                                "type": ["number", "null"],
+                                "description": ""
+                              },
+                              "avgTemp": {
+                                "type": ["number", "null"],
+                                "description": ""
+                              },
+                              "humCount": {
+                                "type": "integer",
+                                "description": ""
+                              },
+                              "humSum": {
+                                "type": ["number", "null"],
+                                "description": ""
+                              },
+                              "humSumSq": {
+                                "type": ["number", "null"],
+                                "description": ""
+                              },
+                              "humMin": {
+                                "type": ["number", "null"],
+                                "description": ""
+                              },
+                              "humMax": {
+                                "type": ["number", "null"],
+                                "description": ""
+                              },
+                              "avgHum": {
+                                "type": ["number", "null"],
+                                "description": ""
+                              },
+                              "readingsCount": {
+                                "type": "integer",
+                                "description": ""
                               }
                             },
                             "x-apidog-orders": [
-                              "id",
-                              "sensorId",
-                              "sensorIdentifier",
+                              "espId",
+                              "sensorPort",
                               "roomId",
                               "roomName",
-                              "tempValue",
-                              "humValue",
-                              "co2Value",
-                              "recordedAt"
+                              "periodStart",
+                              "tempCount",
+                              "tempSum",
+                              "tempSumSq",
+                              "tempMin",
+                              "tempMax",
+                              "avgTemp",
+                              "humCount",
+                              "humSum",
+                              "humSumSq",
+                              "humMin",
+                              "humMax",
+                              "avgHum",
+                              "readingsCount"
                             ]
                           }
                         },
                         "meta": {
                           "type": "object",
                           "properties": {
-                            "page": {
-                              "type": "integer",
-                              "description": "página atual"
-                            },
-                            "pageSize": {
-                              "type": "integer",
-                              "description": "itens por página"
-                            },
-                            "total": {
-                              "type": "integer",
-                              "description": "total de registros que casam com o filtro"
-                            },
-                            "totalPages": {
-                              "type": "integer",
-                              "description": "total de páginas"
-                            },
-                            "sortBy": {
-                              "type": ["string", "null"],
-                              "description": "campo usado na ordenação"
-                            },
-                            "sortOrder": {
+                            "granularity": {
                               "type": "string",
-                              "description": "asc | desc"
+                              "description": "hour | day"
+                            },
+                            "timezone": {
+                              "type": "string",
+                              "description": ""
+                            },
+                            "from": {
+                              "type": "string",
+                              "description": ""
+                            },
+                            "to": {
+                              "type": "string",
+                              "description": ""
+                            },
+                            "buckets": {
+                              "type": "integer",
+                              "description": ""
                             }
                           },
                           "x-apidog-orders": [
-                            "page",
-                            "pageSize",
-                            "total",
-                            "totalPages",
-                            "sortBy",
-                            "sortOrder"
+                            "granularity",
+                            "timezone",
+                            "from",
+                            "to",
+                            "buckets"
                           ]
                         }
                       },
@@ -7748,7 +9294,7 @@
                 "responseExamples": [
                   {
                     "name": "OK",
-                    "data": "{\"data\": [{\"id\": \"42\", \"sensorId\": \"8\", \"sensorIdentifier\": \"ESP32-SALA-14\", \"roomId\": \"16\", \"roomName\": \"Sala 14\", \"tempValue\": 22.5, \"humValue\": 55, \"co2Value\": 600, \"recordedAt\": \"2026-08-18T21:16:10.962Z\"}], \"meta\": {\"page\": 1, \"pageSize\": 50, \"total\": 1, \"totalPages\": 1, \"sortBy\": \"recordedAt\", \"sortOrder\": \"desc\"}}",
+                    "data": "{\"data\": [{\"espId\": \"3\", \"sensorPort\": 0, \"roomId\": \"16\", \"roomName\": \"Sala 14\", \"periodStart\": \"2026-08-18T03:00:00.000Z\", \"tempCount\": 2, \"tempSum\": 56, \"tempSumSq\": 1570, \"tempMin\": 27, \"tempMax\": 29, \"avgTemp\": 28, \"humCount\": 0, \"humSum\": null, \"humSumSq\": null, \"humMin\": null, \"humMax\": null, \"avgHum\": null, \"readingsCount\": 2}], \"meta\": {\"granularity\": \"day\", \"timezone\": \"America/Sao_Paulo\", \"from\": \"2026-08-01T00:00:00.000Z\", \"to\": \"2026-09-09T00:00:00.000Z\", \"buckets\": 1}}",
                     "responseId": "178600510",
                     "description": "",
                     "oasKey": "",
@@ -7756,7 +9302,7 @@
                   },
                   {
                     "name": "Filtro inválido",
-                    "data": "{\"error\": \"sensorId inválido\"}",
+                    "data": "{\"error\": \"espId inválido\"}",
                     "responseId": "149359263",
                     "description": "",
                     "oasKey": "",
@@ -7863,12 +9409,22 @@
                       "omitGeneratedExample": false
                     },
                     {
-                      "id": "q_sensorId",
-                      "name": "sensorId",
+                      "id": "q_espId",
+                      "name": "espId",
                       "required": false,
                       "enable": true,
-                      "description": "filtra por sensor",
-                      "example": "8",
+                      "description": "filtra por ESP",
+                      "example": "3",
+                      "type": "string",
+                      "omitGeneratedExample": false
+                    },
+                    {
+                      "id": "q_port",
+                      "name": "port",
+                      "required": false,
+                      "enable": true,
+                      "description": "filtra pela porta do sensor (use junto com espId)",
+                      "example": "0",
                       "type": "string",
                       "omitGeneratedExample": false
                     },
@@ -8021,13 +9577,13 @@
                                 "type": ["string", "null"],
                                 "description": ""
                               },
-                              "sensorId": {
+                              "espId": {
                                 "type": ["string", "null"],
-                                "description": ""
+                                "description": "id do ESP; nulo se o sensor foi removido"
                               },
-                              "sensorIdentifier": {
-                                "type": ["string", "null"],
-                                "description": ""
+                              "sensorPort": {
+                                "type": ["integer", "null"],
+                                "description": "porta do sensor; nula se o sensor foi removido"
                               },
                               "alertType": {
                                 "type": "string",
@@ -8050,8 +9606,8 @@
                               "id",
                               "roomId",
                               "roomName",
-                              "sensorId",
-                              "sensorIdentifier",
+                              "espId",
+                              "sensorPort",
                               "alertType",
                               "value",
                               "message",
@@ -8148,7 +9704,7 @@
                 "responseExamples": [
                   {
                     "name": "OK",
-                    "data": "{\"data\": [{\"id\": \"1\", \"roomId\": \"16\", \"roomName\": \"Sala 14\", \"sensorId\": \"8\", \"sensorIdentifier\": \"ESP32-SALA-14\", \"alertType\": \"temperature_high\", \"value\": 34.2, \"message\": \"🚨 Temperatura acima do máximo em ESP32-SALA-14 (Sala 14): 34.20 °C (limite 28.00 °C)\", \"triggeredAt\": \"2026-08-18T21:16:12.465Z\"}], \"meta\": {\"page\": 1, \"pageSize\": 50, \"total\": 1, \"totalPages\": 1, \"sortBy\": \"triggeredAt\", \"sortOrder\": \"desc\"}}",
+                    "data": "{\"data\": [{\"id\": \"1\", \"roomId\": \"16\", \"roomName\": \"Sala 14\", \"espId\": \"3\", \"sensorPort\": 0, \"alertType\": \"temperature_high\", \"value\": 34.2, \"message\": \"🚨 Temperatura acima do máximo em ESP 3 porta 0 (Sala 14): 34.20 °C (limite 28.00 °C)\", \"triggeredAt\": \"2026-08-18T21:16:12.465Z\"}], \"meta\": {\"page\": 1, \"pageSize\": 50, \"total\": 1, \"totalPages\": 1, \"sortBy\": \"triggeredAt\", \"sortOrder\": \"desc\"}}",
                     "responseId": "163216341",
                     "description": "",
                     "oasKey": "",
@@ -8280,13 +9836,13 @@
                           "type": ["string", "null"],
                           "description": ""
                         },
-                        "sensorId": {
+                        "espId": {
                           "type": ["string", "null"],
-                          "description": ""
+                          "description": "id do ESP; nulo se o sensor foi removido"
                         },
-                        "sensorIdentifier": {
-                          "type": ["string", "null"],
-                          "description": ""
+                        "sensorPort": {
+                          "type": ["integer", "null"],
+                          "description": "porta do sensor; nula se o sensor foi removido"
                         },
                         "alertType": {
                           "type": "string",
@@ -8309,8 +9865,8 @@
                         "id",
                         "roomId",
                         "roomName",
-                        "sensorId",
-                        "sensorIdentifier",
+                        "espId",
+                        "sensorPort",
                         "alertType",
                         "value",
                         "message",
@@ -8366,7 +9922,7 @@
                 "responseExamples": [
                   {
                     "name": "OK",
-                    "data": "{\"id\": \"1\", \"roomId\": \"16\", \"roomName\": \"Sala 14\", \"sensorId\": \"8\", \"sensorIdentifier\": \"ESP32-SALA-14\", \"alertType\": \"temperature_high\", \"value\": 34.2, \"message\": \"🚨 Temperatura acima do máximo em ESP32-SALA-14 (Sala 14): 34.20 °C (limite 28.00 °C)\", \"triggeredAt\": \"2026-08-18T21:16:12.465Z\"}",
+                    "data": "{\"id\": \"1\", \"roomId\": \"16\", \"roomName\": \"Sala 14\", \"espId\": \"3\", \"sensorPort\": 0, \"alertType\": \"temperature_high\", \"value\": 34.2, \"message\": \"🚨 Temperatura acima do máximo em ESP 3 porta 0 (Sala 14): 34.20 °C (limite 28.00 °C)\", \"triggeredAt\": \"2026-08-18T21:16:12.465Z\"}",
                     "responseId": "133266852",
                     "description": "",
                     "oasKey": "",

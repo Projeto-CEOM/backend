@@ -8,9 +8,9 @@ const canWrite = requireRole(...WRITER_ROLES);
 
 router.get("/", sensorController.findAll);
 router.get("/room/:roomId", sensorController.findByRoom);
-router.get("/:id", sensorController.findById);
+router.get("/:espId/:port", sensorController.findById);
 router.post("/", canWrite, sensorController.create);
-router.put("/:id", canWrite, sensorController.update);
-router.delete("/:id", canWrite, sensorController.remove);
+router.put("/:espId/:port", canWrite, sensorController.update);
+router.delete("/:espId/:port", canWrite, sensorController.remove);
 
 module.exports = router;

@@ -87,7 +87,7 @@ async function getRoomAndLimits(req, res) {
         where,
         include: {
           limits: {
-            where: { sensorId: null },
+            where: { espId: null },
           },
         },
         orderBy: paging.orderBy,
@@ -114,7 +114,7 @@ async function findLimitByRoom(req, res) {
     const room = await req.db.room.findUnique({
       where: { id: roomId },
       include: {
-        limits: { where: { sensorId: null } },
+        limits: { where: { espId: null } },
       },
     });
 
@@ -130,7 +130,7 @@ async function findLimitByRoom(req, res) {
 
 async function upsertLimit(db, roomId, type, minValue, maxValue) {
   const existing = await db.limit.findFirst({
-    where: { roomId, type, sensorId: null },
+    where: { roomId, type, espId: null },
   });
 
   if (existing) {
@@ -182,7 +182,7 @@ async function update(req, res) {
 
     const room = await req.db.room.findUnique({
       where: { id: roomId },
-      include: { limits: { where: { sensorId: null } } },
+      include: { limits: { where: { espId: null } } },
     });
 
     res.json(serialize(room));
@@ -202,7 +202,7 @@ async function remove(req, res) {
 
     await req.db.$transaction(async (tx) => {
       await tx.limit.deleteMany({
-        where: { roomId, sensorId: null },
+        where: { roomId, espId: null },
       });
       await tx.room.delete({ where: { id: roomId } });
     });

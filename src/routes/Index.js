@@ -22,6 +22,7 @@ router.use(tenantContext);
 
 router.use("/users", require("./UserRoutes"));
 router.use("/rooms", require("./RoomRoutes"));
+router.use("/esp", require("./EspRoutes"));
 router.use("/sensor", require("./SensorRoutes"));
 router.use("/alerts", require("./AlertRoutes"));
 router.use("/telegram", require("./TelegramRoutes"));

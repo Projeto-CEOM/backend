@@ -4,9 +4,10 @@ const API_URL = (process.env.API_URL ?? "http://localhost:6767/api").replace(
   /\/$/,
   "",
 );
-const SENSORS = (process.env.SENSORS ?? "ESP32-SIM-01")
+// Cada sensor é "espId:port" (ex.: SENSORS=1:0,1:1,2:0).
+const SENSORS = (process.env.SENSORS ?? "1:0")
   .split(",")
-  .map((identifier) => identifier.trim())
+  .map((key) => key.trim())
   .filter(Boolean);
 // api key do tenant (tabela public.tenants). Sem ela a API responde 401.
 const API_KEY = process.env.API_KEY ?? "";
@@ -42,8 +43,8 @@ const SIGNALS = {
 };
 
 const state = new Map(
-  SENSORS.map((identifier) => [
-    identifier,
+  SENSORS.map((key) => [
+    key,
     Object.fromEntries(
       Object.entries(SIGNALS).map(([field, config]) => [field, config.start]),
     ),
@@ -58,8 +59,8 @@ function round(value) {
   return Math.round(value * 100) / 100;
 }
 
-function nextReading(identifier) {
-  const current = state.get(identifier);
+function nextReading(key) {
+  const current = state.get(key);
   const excursion = Math.random() < EXCURSION_CHANCE;
   const field = excursion
     ? Object.keys(SIGNALS)[Math.floor(Math.random() * 3)]
@@ -92,10 +93,11 @@ function formatReading(reading) {
     .join("  ");
 }
 
-async function send(identifier) {
-  const { reading, excursionField } = nextReading(identifier);
+async function send(key) {
+  const [espId, port] = key.split(":");
+  const { reading, excursionField } = nextReading(key);
   const stamp = new Date().toLocaleTimeString("pt-BR");
-  const prefix = `[${stamp}] ${identifier}  ${formatReading(reading)}`;
+  const prefix = `[${stamp}] ESP ${espId} porta ${port}  ${formatReading(reading)}`;
 
   try {
     const response = await fetch(`${API_URL}/readings`, {
@@ -104,7 +106,7 @@ async function send(identifier) {
         "Content-Type": "application/json",
         ...(API_KEY && { "x-api-key": API_KEY }),
       },
-      body: JSON.stringify({ identifier, ...reading }),
+      body: JSON.stringify({ espId, port: Number(port), ...reading }),
       signal: AbortSignal.timeout(10000),
     });
 
@@ -121,7 +123,7 @@ async function send(identifier) {
 
       if (response.status === 404) {
         console.error(
-          `  Cadastre o sensor com identifier "${identifier}" (POST ${API_URL}/sensor) antes de simular.`,
+          `  Cadastre o ESP (POST ${API_URL}/esp) e o sensor { espId: ${espId}, port: ${port} } (POST ${API_URL}/sensor) antes de simular.`,
         );
       }
 
@@ -141,8 +143,8 @@ async function send(identifier) {
 }
 
 async function tick() {
-  for (const identifier of SENSORS) {
-    await send(identifier);
+  for (const key of SENSORS) {
+    await send(key);
   }
 }
 

@@ -1,5 +1,5 @@
 const { handleError } = require("../utils/handleError");
-const { toBigInt, toDateRange } = require("../utils/parseQuery");
+const { toBigInt, toPort, toDateRange } = require("../utils/parseQuery");
 const { decimalToNumber } = require("../utils/decimalToNumber");
 const { parsePagination, paginated } = require("../utils/pagination");
 
@@ -21,8 +21,8 @@ function serialize(alert) {
     id: alert.id.toString(),
     roomId: alert.roomId.toString(),
     roomName: alert.room?.name ?? null,
-    sensorId: alert.sensorId ? alert.sensorId.toString() : null,
-    sensorIdentifier: alert.sensor?.identifier ?? null,
+    espId: alert.espId ? alert.espId.toString() : null,
+    sensorPort: alert.sensorPort,
     alertType: alert.alertType,
     value: decimalToNumber(alert.value),
     message: alert.message,
@@ -32,7 +32,7 @@ function serialize(alert) {
 
 async function findAll(req, res) {
   try {
-    const { roomId, sensorId, type, alertType, from, to } = req.query;
+    const { roomId, espId, port, type, alertType, from, to } = req.query;
     const paging = parsePagination(res, req.query, {
       sortable: SORTABLE,
       defaultSortBy: "triggeredAt",
@@ -52,14 +52,24 @@ async function findAll(req, res) {
       where.roomId = parsedRoomId;
     }
 
-    if (sensorId) {
-      const parsedSensorId = toBigInt(sensorId);
+    if (espId) {
+      const parsedEspId = toBigInt(espId);
 
-      if (parsedSensorId === null) {
-        return res.status(400).json({ error: "sensorId inválido" });
+      if (parsedEspId === null) {
+        return res.status(400).json({ error: "espId inválido" });
       }
 
-      where.sensorId = parsedSensorId;
+      where.espId = parsedEspId;
+    }
+
+    if (port !== undefined && port !== "") {
+      const parsedPort = toPort(port);
+
+      if (parsedPort === null) {
+        return res.status(400).json({ error: "port inválida" });
+      }
+
+      where.sensorPort = parsedPort;
     }
 
     if (alertType) {

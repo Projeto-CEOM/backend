@@ -11,15 +11,18 @@ cada leitura contra os **limites configurados**, registra **alertas** quando o
 valor sai da faixa (e quando normaliza) e notifica os **canais/grupos do
 Telegram** vinculados à sala. O front (React) consome esse backend para:
 
-- **Aba admin** — cadastro/edição de salas, sensores, limites (por sala ou por
-  sensor) e canais do Telegram.
+- **Aba admin** — cadastro/edição de salas, ESPs, sensores, limites (por sala,
+  por ESP ou por sensor) e canais do Telegram.
 - **Dashboard** — dados em tempo real, filtros de busca e alerta visual quando
   houve valor fora do limite em um período.
 - **Painel gráfico** — série do dia, resumo diário (média/mediana) e tabela por hora.
 - **Histórico de alertas** — listagem e filtro dos disparos.
 
-Hierarquia do domínio: `Room` (sala) → `Sensor` (dispositivo) → `SensorReading`
-(leitura). `Limit` pende de sala **ou** de sensor; `AlertLog` guarda o histórico
+Hierarquia do domínio: `Room` (sala) → `Esp` (placa) → `Sensor` (porta do ESP)
+→ `SensorReading` (leitura). **O sensor não tem id próprio: a chave é composta
+`(espId, port)`**, e leituras, limites e alertas o referenciam por
+`esp_id` + `sensor_port`. `Sensor.enabled = false` faz o `POST /readings`
+responder 409. `Limit` pende de sala, de ESP ou de sensor; `AlertLog` guarda o histórico
 de disparos; `TelegramContact` + `RoomTelegramContact` definem quem é notificado.
 
 **O sistema é multi-tenant por schema**: cada cliente tem um schema próprio no
@@ -31,7 +34,7 @@ o que é global — `tenants` e `users`.
 ```
 public                         empresa_x (schema do tenant)     ceom (outro tenant)
 ├── tenants                    ├── rooms                        ├── rooms
-├── users  (tenant_id, account)├── sensors                      ├── sensors
+├── users  (tenant_id, account)├── esps, sensors                ├── sensors
 └── _prisma_migrations         ├── sensor_readings              ├── ...
                                ├── ...                          └── _tenant_migrations
                                └── _tenant_migrations
@@ -175,23 +178,26 @@ Base: `/api`. Tudo exige `Authorization: Bearer <token>`, menos `/health`,
 | POST | `/tenants/:id/rotate-key` | admin | gera api key nova |
 | POST/GET/PUT/DELETE | `/users`, `/users/:id` | admin, owner | usuários do tenant da requisição |
 | POST/GET/PUT/DELETE | `/rooms`, `/rooms/:id` | leitura: todos / escrita: admin, owner, editor | salas + limites |
-| POST/GET/PUT/DELETE | `/sensor`, `/sensor/:id` | idem | sensores; `GET /sensor/room/:roomId` |
+| POST/GET/PUT/DELETE | `/esp`, `/esp/:id` | idem | ESPs + limites do ESP; trocar `roomId` leva junto os sensores que estavam na sala antiga |
+| POST/GET/PUT/DELETE | `/sensor`, `/sensor/:espId/:port` | idem | sensores; `GET /sensor/room/:roomId`; filtros `roomId`, `espId`, `enabled` |
 | POST | `/readings` | `x-api-key` ou JWT que escreve | **ingestão do ESP32** |
-| GET | `/readings` | todos | filtros: `sensorId`, `roomId`, `from`, `to` + paginação |
-| GET | `/alerts`, `/alerts/:id` | todos | filtros: `roomId`, `sensorId`, `type`, `alertType`, `from`, `to` |
+| GET | `/readings` | todos | filtros: `espId`, `port`, `roomId`, `from`, `to` + paginação |
+| GET | `/alerts`, `/alerts/:id` | todos | filtros: `roomId`, `espId`, `port`, `type`, `alertType`, `from`, `to` |
 | POST/GET/PUT/DELETE | `/telegram`, `/telegram/:id` | leitura: todos / escrita: admin, owner, editor | canais |
 | GET | `/telegram/room/:roomId` | todos | canais que recebem alertas da sala |
 | POST | `/telegram/:id/rooms` | escrita | vincula canal ↔ sala (`{ roomId }`) |
 | DELETE | `/telegram/:id/rooms/:roomId` | escrita | desvincula |
 
-`POST /readings` aceita valores parciais (só temperatura, por exemplo) e responde
+`POST /readings` recebe `{ espId, port, tempValue?, humValue?, co2Value? }`, aceita valores parciais (só temperatura, por exemplo) e responde
 `201` com a leitura serializada + `alerts[]` disparados por ela.
 
 ## 7. Regra de alerta (`src/services/AlertService.js`)
 
 1. Para cada grandeza da leitura (`temperature`, `humidity`, `co2`) busca o limite
-   vigente via `LimitService.getValidLimit(db, ...)`: **limite do sensor tem
-   prioridade; sem ele, cai no limite da sala**. Sem limite cadastrado, não avalia.
+   vigente via `LimitService.getValidLimit(db, sensor, type)`: **limite do sensor
+   (`esp_id` + `sensor_port`) > limite do ESP (`sensor_port` nulo) > limite da
+   sala (`esp_id` nulo)**. Sem limite cadastrado, não avalia. Ao listar limites
+   "da sala", filtre `espId: null` — limites de ESP/sensor podem ter `room_id`.
 2. Estado resolvido: `low` (< min), `high` (> max) ou `ok`.
 3. `alert_logs.alert_type` guarda `"<tipo>_<estado>"` — ex.: `temperature_high`,
    `humidity_low`, `co2_ok`. Filtrar por família = `startsWith: "temperature_"`.
@@ -214,15 +220,15 @@ demais nem o fluxo de leitura. O token é global — os canais é que são por t
 ## 9. Simulador ESP32
 
 ```bash
-API_KEY=<api key do tenant> npm run simulate          # 1 leitura/min para ESP32-SIM-01
+API_KEY=<api key do tenant> npm run simulate          # 1 leitura/min para ESP 1, porta 0
 API_KEY=... node simulator/esp32Simulator.js --once
-API_KEY=... SENSORS=esp32-sala-14,esp32-sala-15 INTERVAL_MS=5000 EXCURSION_CHANCE=0.5 npm run simulate
+API_KEY=... SENSORS=1:0,1:1,2:0 INTERVAL_MS=5000 EXCURSION_CHANCE=0.5 npm run simulate
 ```
 
 Pegue a api key em `GET /api/tenants` (admin) ou na saída do `seed:bootstrap`.
 Random walk suave dentro da faixa normal, com chance configurável de estourar o
-limite. O sensor precisa existir com aquele `identifier` **no schema daquele
-tenant** — senão a API responde 404.
+limite. Cada item de `SENSORS` é `espId:port`; o sensor precisa existir **no
+schema daquele tenant** — senão a API responde 404.
 
 Variáveis: `API_URL` (default `http://localhost:6767/api`), `API_KEY`
 (obrigatória), `SENSORS`, `INTERVAL_MS` (default 60000), `EXCURSION_CHANCE`
@@ -310,7 +316,7 @@ name, email?, password_hash, permissions, role). O PDF chama a tabela de usuári
 de `administrators`; aqui é `users`. Roles válidas em `src/utils/roles.js`.
 
 **Schema de cada tenant** (todas do PDF): `configurations`, `retention_schedule`,
-`rooms`, `sensors`, `sensor_readings`, `sensor_readings_summary`,
+`rooms`, `esps`, `sensors`, `sensor_readings`, `sensor_readings_summary`,
 `telegram_contacts`, `room_telegram_contacts`, `limits`, `alert_logs` +
 `_tenant_migrations` (controle interno).
 

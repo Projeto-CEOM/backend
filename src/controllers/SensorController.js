@@ -1,138 +1,123 @@
 const { handleError } = require("../utils/handleError");
 const { requireFields } = require("../utils/requiredFields");
 const { parsePagination, paginated } = require("../utils/pagination");
-const { toBigInt } = require("../utils/parseQuery");
+const { toBigInt, toPort } = require("../utils/parseQuery");
+const {
+  resolveLimits,
+  changedLimitTypes,
+  buildLimitData,
+  upsertLimit,
+} = require("../utils/limitOverrides");
 
 const SORTABLE = {
-  id: "id",
-  identifier: "identifier",
+  espId: "espId",
+  port: "port",
+  enabled: "enabled",
   createdAt: "createdAt",
   roomName: "room.name",
 };
 
-function extractLimit(limits, type) {
-  return limits.find((l) => l.type === type) ?? null;
-}
-
-function resolveLimits(sensorLimits, roomLimits) {
-  const types = ["temperature", "humidity"];
-  const resolved = {};
-
-  for (const type of types) {
-    const sensorLimit = extractLimit(sensorLimits, type);
-    const roomLimit = extractLimit(roomLimits, type);
-    const limit = sensorLimit ?? roomLimit;
-
-    const key = type === "temperature" ? "temp" : "humidity";
-    resolved[`${key}Min`] =
-      limit?.minValue != null ? Number(limit.minValue) : null;
-    resolved[`${key}Max`] =
-      limit?.maxValue != null ? Number(limit.maxValue) : null;
-  }
-
-  return resolved;
-}
-
+// Sensor = porta de um ESP; a chave é (espId, port).
 function serialize(sensor) {
-  const roomLimits = sensor.room?.limits ?? [];
-
   return {
-    id: sensor.id.toString(),
-    identifier: sensor.identifier,
+    espId: sensor.espId.toString(),
+    port: sensor.port,
+    enabled: sensor.enabled,
     roomId: sensor.roomId ? sensor.roomId.toString() : null,
     roomName: sensor.room?.name ?? null,
     createdAt: sensor.createdAt,
-    ...resolveLimits(sensor.limits, roomLimits),
+    ...resolveLimits(sensor.limits, sensor.esp?.limits, sensor.room?.limits),
   };
 }
 
 const sensorInclude = {
   limits: true,
-  room: {
-    include: {
-      limits: { where: { sensorId: null } },
-    },
-  },
+  esp: { include: { limits: { where: { sensorPort: null } } } },
+  room: { include: { limits: { where: { espId: null } } } },
 };
 
-async function upsertSensorLimit(db, sensorId, roomId, type, minValue, maxValue) {
-  const existing = await db.limit.findFirst({
-    where: { sensorId, type },
-  });
-
-  if (existing) {
-    await db.limit.update({
-      where: { id: existing.id },
-      data: { minValue, maxValue },
-    });
-  } else {
-    await db.limit.create({
-      data: { sensorId, roomId, type, minValue, maxValue },
-    });
+// Lê :espId/:port da rota. Responde 400 e devolve null se forem inválidos.
+function parseSensorKey(res, params) {
+  const espId = toBigInt(params.espId);
+  if (espId === null) {
+    res.status(400).json({ error: "espId inválido" });
+    return null;
   }
+
+  const port = toPort(params.port);
+  if (port === null) {
+    res.status(400).json({ error: "port inválida" });
+    return null;
+  }
+
+  return { espId, port };
+}
+
+function findRoomWithLimits(db, roomId) {
+  return db.room.findUnique({
+    where: { id: roomId },
+    include: { limits: { where: { espId: null } } },
+  });
 }
 
 async function create(req, res) {
   try {
-    const { name, roomId, tempMin, tempMax, humidityMin, humidityMax } =
-      req.body;
+    const { espId, port, roomId, enabled } = req.body;
 
-    if (!requireFields(res, req.body, ["name", "roomId"])) return;
+    if (!requireFields(res, req.body, ["espId", "port"])) return;
 
-    const parsedRoomId = toBigInt(roomId);
-
-    if (parsedRoomId === null) {
-      return res.status(400).json({ error: "roomId inválido" });
+    const parsedEspId = toBigInt(espId);
+    if (parsedEspId === null) {
+      return res.status(400).json({ error: "espId inválido" });
     }
 
-    const room = await req.db.room.findUnique({
-      where: { id: parsedRoomId },
-      include: { limits: { where: { sensorId: null } } },
+    const parsedPort = toPort(port);
+    if (parsedPort === null) {
+      return res.status(400).json({ error: "port inválida" });
+    }
+
+    if (enabled !== undefined && typeof enabled !== "boolean") {
+      return res.status(400).json({ error: "enabled deve ser booleano" });
+    }
+
+    const esp = await req.db.esp.findUnique({
+      where: { id: parsedEspId },
+      include: { limits: { where: { sensorPort: null } } },
     });
 
-    if (!room) {
+    if (!esp) {
+      return res.status(404).json({ error: "ESP não encontrado" });
+    }
+
+    // Sem roomId explícito, o sensor fica na sala do ESP.
+    let finalRoomId = esp.roomId;
+
+    if (roomId !== undefined && roomId !== null) {
+      finalRoomId = toBigInt(roomId);
+      if (finalRoomId === null) {
+        return res.status(400).json({ error: "roomId inválido" });
+      }
+    }
+
+    const room = finalRoomId
+      ? await findRoomWithLimits(req.db, finalRoomId)
+      : null;
+
+    if (finalRoomId && !room) {
       return res.status(404).json({ error: "Sala não encontrada" });
     }
 
-    const roomTempLimit = extractLimit(room.limits, "temperature");
-    const roomHumidityLimit = extractLimit(room.limits, "humidity");
-
-    const sensorLimits = [];
-
-    const tempChanged =
-      (tempMin !== undefined &&
-        Number(tempMin) !== Number(roomTempLimit?.minValue ?? null)) ||
-      (tempMax !== undefined &&
-        Number(tempMax) !== Number(roomTempLimit?.maxValue ?? null));
-
-    const humidityChanged =
-      (humidityMin !== undefined &&
-        Number(humidityMin) !== Number(roomHumidityLimit?.minValue ?? null)) ||
-      (humidityMax !== undefined &&
-        Number(humidityMax) !== Number(roomHumidityLimit?.maxValue ?? null));
-
-    if (tempChanged) {
-      sensorLimits.push({
-        roomId: room.id,
-        type: "temperature",
-        minValue: tempMin ?? roomTempLimit?.minValue ?? null,
-        maxValue: tempMax ?? roomTempLimit?.maxValue ?? null,
-      });
-    }
-
-    if (humidityChanged) {
-      sensorLimits.push({
-        roomId: room.id,
-        type: "humidity",
-        minValue: humidityMin ?? roomHumidityLimit?.minValue ?? null,
-        maxValue: humidityMax ?? roomHumidityLimit?.maxValue ?? null,
-      });
-    }
+    const inherited = [esp.limits, room?.limits];
+    const sensorLimits = changedLimitTypes(req.body, inherited).map((type) =>
+      buildLimitData(req.body, type, inherited),
+    );
 
     const sensor = await req.db.sensor.create({
       data: {
-        identifier: name,
-        roomId: room.id,
+        espId: esp.id,
+        port: parsedPort,
+        roomId: finalRoomId,
+        ...(enabled !== undefined && { enabled }),
         limits: { create: sensorLimits },
       },
       include: sensorInclude,
@@ -143,7 +128,7 @@ async function create(req, res) {
     if (err.code === "P2002") {
       return res
         .status(409)
-        .json({ error: "Já existe um sensor com esse nome" });
+        .json({ error: "Já existe um sensor nessa porta do ESP" });
     }
     console.log("err: ", err);
     return handleError(res, err);
@@ -154,12 +139,12 @@ async function findAll(req, res) {
   try {
     const paging = parsePagination(res, req.query, {
       sortable: SORTABLE,
-      defaultSortBy: "identifier",
+      defaultSortBy: "espId",
       defaultSortOrder: "asc",
     });
     if (!paging) return;
 
-    const { roomId, q } = req.query;
+    const { roomId, espId, enabled } = req.query;
 
     const where = {};
 
@@ -173,7 +158,23 @@ async function findAll(req, res) {
       where.roomId = parsedRoomId;
     }
 
-    if (q) where.identifier = { contains: q, mode: "insensitive" };
+    if (espId) {
+      const parsedEspId = toBigInt(espId);
+
+      if (parsedEspId === null) {
+        return res.status(400).json({ error: "espId inválido" });
+      }
+
+      where.espId = parsedEspId;
+    }
+
+    if (enabled !== undefined) {
+      if (enabled !== "true" && enabled !== "false") {
+        return res.status(400).json({ error: "enabled deve ser true ou false" });
+      }
+
+      where.enabled = enabled === "true";
+    }
 
     const [sensors, total] = await Promise.all([
       req.db.sensor.findMany({
@@ -194,14 +195,11 @@ async function findAll(req, res) {
 
 async function findById(req, res) {
   try {
-    const sensorId = toBigInt(req.params.id);
-
-    if (sensorId === null) {
-      return res.status(400).json({ error: "id inválido" });
-    }
+    const key = parseSensorKey(res, req.params);
+    if (!key) return;
 
     const sensor = await req.db.sensor.findUnique({
-      where: { id: sensorId },
+      where: { espId_port: key },
       include: sensorInclude,
     });
 
@@ -225,7 +223,7 @@ async function findByRoom(req, res) {
 
     const paging = parsePagination(res, req.query, {
       sortable: SORTABLE,
-      defaultSortBy: "identifier",
+      defaultSortBy: "espId",
       defaultSortOrder: "asc",
     });
     if (!paging) return;
@@ -257,97 +255,67 @@ async function findByRoom(req, res) {
 
 async function update(req, res) {
   try {
-    const sensorId = toBigInt(req.params.id);
+    const key = parseSensorKey(res, req.params);
+    if (!key) return;
 
-    if (sensorId === null) {
-      return res.status(400).json({ error: "id inválido" });
+    const { roomId, enabled } = req.body;
+
+    if (enabled !== undefined && typeof enabled !== "boolean") {
+      return res.status(400).json({ error: "enabled deve ser booleano" });
     }
 
-    const { name, roomId, tempMin, tempMax, humidityMin, humidityMax } =
-      req.body;
-
     const existingSensor = await req.db.sensor.findUnique({
-      where: { id: sensorId },
+      where: { espId_port: key },
+      include: { esp: { include: { limits: { where: { sensorPort: null } } } } },
     });
     if (!existingSensor) {
       return res.status(404).json({ error: "Sensor não encontrado" });
     }
 
-    const finalRoomId =
-      roomId !== undefined ? toBigInt(roomId) : existingSensor.roomId;
+    let finalRoomId = existingSensor.roomId;
 
-    if (roomId !== undefined && finalRoomId === null) {
-      return res.status(400).json({ error: "roomId inválido" });
+    if (roomId !== undefined) {
+      finalRoomId = roomId === null ? null : toBigInt(roomId);
+
+      if (roomId !== null && finalRoomId === null) {
+        return res.status(400).json({ error: "roomId inválido" });
+      }
+    }
+
+    const room = finalRoomId
+      ? await findRoomWithLimits(req.db, finalRoomId)
+      : null;
+
+    if (finalRoomId && !room) {
+      return res.status(404).json({ error: "Sala não encontrada" });
     }
 
     await req.db.sensor.update({
-      where: { id: sensorId },
+      where: { espId_port: key },
       data: {
-        ...(name !== undefined && { identifier: name }),
         ...(roomId !== undefined && { roomId: finalRoomId }),
+        ...(enabled !== undefined && { enabled }),
       },
     });
 
-    const room = finalRoomId
-      ? await req.db.room.findUnique({
-          where: { id: finalRoomId },
-          include: { limits: { where: { sensorId: null } } },
-        })
-      : null;
+    const inherited = [existingSensor.esp.limits, room?.limits];
 
-    const roomTempLimit = room
-      ? extractLimit(room.limits, "temperature")
-      : null;
-    const roomHumidityLimit = room
-      ? extractLimit(room.limits, "humidity")
-      : null;
-
-    const tempChanged =
-      (tempMin !== undefined &&
-        Number(tempMin) !== Number(roomTempLimit?.minValue ?? null)) ||
-      (tempMax !== undefined &&
-        Number(tempMax) !== Number(roomTempLimit?.maxValue ?? null));
-
-    const humidityChanged =
-      (humidityMin !== undefined &&
-        Number(humidityMin) !== Number(roomHumidityLimit?.minValue ?? null)) ||
-      (humidityMax !== undefined &&
-        Number(humidityMax) !== Number(roomHumidityLimit?.maxValue ?? null));
-
-    if (tempChanged) {
-      await upsertSensorLimit(
+    for (const type of changedLimitTypes(req.body, inherited)) {
+      await upsertLimit(
         req.db,
-        sensorId,
-        finalRoomId,
-        "temperature",
-        tempMin,
-        tempMax,
-      );
-    }
-
-    if (humidityChanged) {
-      await upsertSensorLimit(
-        req.db,
-        sensorId,
-        finalRoomId,
-        "humidity",
-        humidityMin,
-        humidityMax,
+        { espId: key.espId, sensorPort: key.port },
+        type,
+        req.body,
       );
     }
 
     const sensor = await req.db.sensor.findUnique({
-      where: { id: sensorId },
+      where: { espId_port: key },
       include: sensorInclude,
     });
 
     res.json(serialize(sensor));
   } catch (err) {
-    if (err.code === "P2002") {
-      return res
-        .status(409)
-        .json({ error: "Já existe um sensor com esse nome" });
-    }
     if (err.code === "P2025") {
       return res.status(404).json({ error: "Sensor não encontrado" });
     }
@@ -358,13 +326,10 @@ async function update(req, res) {
 
 async function remove(req, res) {
   try {
-    const sensorId = toBigInt(req.params.id);
+    const key = parseSensorKey(res, req.params);
+    if (!key) return;
 
-    if (sensorId === null) {
-      return res.status(400).json({ error: "id inválido" });
-    }
-
-    await req.db.sensor.delete({ where: { id: sensorId } });
+    await req.db.sensor.delete({ where: { espId_port: key } });
 
     res.status(200).json({ message: "Sensor removido com sucesso" });
   } catch (err) {

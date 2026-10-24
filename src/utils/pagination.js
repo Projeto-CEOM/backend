@@ -66,7 +66,7 @@ function parsePagination(res, query = {}, options = {}) {
   };
 }
 
-// "sensor.identifier" -> { sensor: { identifier: "asc" } }
+// "room.name" -> { room: { name: "asc" } }
 function buildOrderBy(path, order) {
   return path
     .split(".")

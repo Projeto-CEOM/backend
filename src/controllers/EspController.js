@@ -224,6 +224,11 @@ async function remove(req, res) {
 
     await req.db.esp.delete({ where: { id: espId } });
 
+    await Promise.all([
+      req.mongo.logs.deleteByEsp(espId),
+      req.mongo.alerts.detachEsp(espId),
+    ]);
+
     res.status(200).json({ message: "ESP removido com sucesso" });
   } catch (err) {
     if (err.code === "P2025") {

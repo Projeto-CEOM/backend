@@ -73,6 +73,14 @@ function buildOrderBy(path, order) {
     .reduceRight((acc, key) => ({ [key]: acc }), order);
 }
 
+function mongoSort(sortable, paging) {
+  const path = sortable[paging.sortBy];
+
+  if (!path) return {};
+
+  return { [path]: paging.sortOrder === "asc" ? 1 : -1 };
+}
+
 // Envelope padrão de toda listagem da API.
 function paginated(items, total, paging) {
   return {
@@ -88,4 +96,10 @@ function paginated(items, total, paging) {
   };
 }
 
-module.exports = { parsePagination, paginated, DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE };
+module.exports = {
+  parsePagination,
+  paginated,
+  mongoSort,
+  DEFAULT_PAGE_SIZE,
+  MAX_PAGE_SIZE,
+};

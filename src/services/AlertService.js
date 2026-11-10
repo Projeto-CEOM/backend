@@ -42,19 +42,6 @@ function buildMessage({ config, status, value, limit, sensor }) {
   );
 }
 
-async function findLastStatus(db, sensor, type) {
-  const last = await db.alertLog.findFirst({
-    where: {
-      espId: sensor.espId,
-      sensorPort: sensor.port,
-      alertType: { startsWith: `${type}_` },
-    },
-    orderBy: { triggeredAt: "desc" },
-  });
-
-  return last?.alertType ?? null;
-}
-
 function resolveStatus(value, limit) {
   const min = decimalToNumber(limit.minValue);
   const max = decimalToNumber(limit.maxValue);
@@ -65,18 +52,17 @@ function resolveStatus(value, limit) {
   return OK;
 }
 
-async function registerAlert(db, { sensor, config, status, value, limit }) {
+async function registerAlert(db, alerts, { sensor, config, status, value, limit }) {
   const message = buildMessage({ config, status, value, limit, sensor });
 
-  const alert = await db.alertLog.create({
-    data: {
-      roomId: sensor.roomId,
-      espId: sensor.espId,
-      sensorPort: sensor.port,
-      alertType: buildAlertType(config.type, status),
-      value,
-      message,
-    },
+  const alert = await alerts.create({
+    roomId: sensor.roomId,
+    espId: sensor.espId,
+    sensorPort: sensor.port,
+    roomName: sensor.room?.name ?? null,
+    alertType: buildAlertType(config.type, status),
+    value,
+    message,
   });
 
   try {
@@ -88,8 +74,7 @@ async function registerAlert(db, { sensor, config, status, value, limit }) {
   return alert;
 }
 
-// `db` é o client do schema do tenant da leitura (req.db).
-async function evaluateReading(db, reading, sensor) {
+async function evaluateReading(db, alerts, reading, sensor) {
   if (!sensor?.roomId) return [];
 
   const created = [];
@@ -102,7 +87,11 @@ async function evaluateReading(db, reading, sensor) {
     if (!limit) continue;
 
     const status = resolveStatus(value, limit);
-    const lastStatus = await findLastStatus(db, sensor, config.type);
+    const lastStatus = await alerts.findLastAlertType({
+      espId: sensor.espId,
+      sensorPort: sensor.port,
+      family: config.type,
+    });
 
     if (status === OK && (lastStatus === null || lastStatus === buildAlertType(config.type, OK))) {
       continue;
@@ -111,7 +100,7 @@ async function evaluateReading(db, reading, sensor) {
     if (lastStatus === buildAlertType(config.type, status)) continue;
 
     created.push(
-      await registerAlert(db, { sensor, config, status, value, limit }),
+      await registerAlert(db, alerts, { sensor, config, status, value, limit }),
     );
   }
 

@@ -1,49 +1,70 @@
 const { handleError } = require("../utils/handleError");
-const { toBigInt, toPort, toDateRange } = require("../utils/parseQuery");
+const { toBigInt, toPort, toMongoDateRange } = require("../utils/parseQuery");
 const { requireFields } = require("../utils/requiredFields");
-const { parsePagination, paginated } = require("../utils/pagination");
+const {
+  parsePagination,
+  paginated,
+  mongoSort,
+} = require("../utils/pagination");
 const { decimalToNumber } = require("../utils/decimalToNumber");
-const { isValidSlug } = require("../utils/tenantSlug");
 const { evaluateReading } = require("../services/AlertService");
-
-const VALUE_FIELDS = ["tempValue", "humValue", "co2Value"];
+const { VALUE_FIELDS } = require("../services/LogRepository");
 
 const SORTABLE = {
-  id: "id",
   recordedAt: "recordedAt",
   tempValue: "tempValue",
   humValue: "humValue",
   co2Value: "co2Value",
-  espId: "espId",
-  sensorPort: "sensorPort",
+  espId: "meta.espId",
+  sensorPort: "meta.sensorPort",
 };
 
-const readingInclude = {
-  sensor: { include: { room: true } },
-};
-
-function serialize(reading) {
+function serialize(doc, roomName = null) {
   return {
-    id: reading.id.toString(),
-    espId: reading.espId.toString(),
-    sensorPort: reading.sensorPort,
-    roomId: reading.sensor?.roomId ? reading.sensor.roomId.toString() : null,
-    roomName: reading.sensor?.room?.name ?? null,
-    tempValue: decimalToNumber(reading.tempValue),
-    humValue: decimalToNumber(reading.humValue),
-    co2Value: decimalToNumber(reading.co2Value),
-    recordedAt: reading.recordedAt,
+    id: doc._id.toString(),
+    espId: doc.meta.espId,
+    sensorPort: doc.meta.sensorPort,
+    roomId: doc.meta.roomId,
+    roomName: roomName ?? null,
+    tempValue: decimalToNumber(doc.tempValue),
+    humValue: decimalToNumber(doc.humValue),
+    co2Value: decimalToNumber(doc.co2Value),
+    recordedAt: doc.recordedAt,
   };
 }
 
 function serializeAlert(alert) {
   return {
-    id: alert.id.toString(),
+    id: alert._id.toString(),
     alertType: alert.alertType,
     value: decimalToNumber(alert.value),
     message: alert.message,
     triggeredAt: alert.triggeredAt,
   };
+}
+
+function toBigIntList(ids) {
+  return [...new Set(ids.filter(Boolean))]
+    .map((id) => toBigInt(id))
+    .filter((id) => id !== null);
+}
+
+// Sensor não tem nome (a chave é espId + port); só o nome da sala vem do Postgres.
+async function loadRoomNames(db, roomIds) {
+  const roomKeys = toBigIntList(roomIds);
+
+  const rooms = roomKeys.length
+    ? await db.room.findMany({
+        where: { id: { in: roomKeys } },
+        select: { id: true, name: true },
+      })
+    : [];
+
+  return new Map(rooms.map((r) => [r.id.toString(), r.name]));
+}
+
+function roomNameOf(roomNames, roomId) {
+  return roomId ? (roomNames.get(roomId) ?? null) : null;
 }
 
 function parseValues(body) {
@@ -88,6 +109,7 @@ async function create(req, res) {
 
     const sensor = await req.db.sensor.findUnique({
       where: { espId_port: { espId: parsedEspId, port: parsedPort } },
+      include: { room: true },
     });
 
     if (!sensor) {
@@ -118,26 +140,24 @@ async function create(req, res) {
       return res.status(400).json({ error: "recordedAt inválido" });
     }
 
-    const reading = await req.db.sensorReading.create({
-      data: {
-        espId: sensor.espId,
-        sensorPort: sensor.port,
-        ...values,
-        ...(parsedRecordedAt && { recordedAt: parsedRecordedAt }),
-      },
-      include: readingInclude,
+    const reading = await req.mongo.logs.insert({
+      espId: sensor.espId,
+      sensorPort: sensor.port,
+      roomId: sensor.roomId,
+      recordedAt: parsedRecordedAt,
+      ...values,
     });
 
     let alerts = [];
 
     try {
-      alerts = await evaluateReading(req.db, reading, reading.sensor);
+      alerts = await evaluateReading(req.db, req.mongo.alerts, reading, sensor);
     } catch (err) {
       console.error("Falha ao avaliar alertas da leitura:", err.message);
     }
 
     res.status(201).json({
-      ...serialize(reading),
+      ...serialize(reading, sensor.room?.name ?? null),
       alerts: alerts.map(serializeAlert),
     });
   } catch (err) {
@@ -155,7 +175,7 @@ async function findAll(req, res) {
     });
     if (!paging) return;
 
-    const where = {};
+    const filter = {};
 
     if (espId) {
       const parsedEspId = toBigInt(espId);
@@ -164,7 +184,7 @@ async function findAll(req, res) {
         return res.status(400).json({ error: "espId inválido" });
       }
 
-      where.espId = parsedEspId;
+      filter.espId = parsedEspId;
     }
 
     if (port !== undefined && port !== "") {
@@ -174,7 +194,7 @@ async function findAll(req, res) {
         return res.status(400).json({ error: "port inválida" });
       }
 
-      where.sensorPort = parsedPort;
+      filter.sensorPort = parsedPort;
     }
 
     if (roomId) {
@@ -184,24 +204,29 @@ async function findAll(req, res) {
         return res.status(400).json({ error: "roomId inválido" });
       }
 
-      where.sensor = { roomId: parsedRoomId };
+      filter.roomId = parsedRoomId;
     }
 
-    const recordedAt = toDateRange(from, to);
-    if (recordedAt) where.recordedAt = recordedAt;
+    const recordedAt = toMongoDateRange(from, to);
+    if (recordedAt) filter.recordedAt = recordedAt;
 
-    const [readings, total] = await Promise.all([
-      req.db.sensorReading.findMany({
-        where,
-        include: readingInclude,
-        orderBy: paging.orderBy,
-        skip: paging.skip,
-        take: paging.take,
-      }),
-      req.db.sensorReading.count({ where }),
-    ]);
+    const { items, total } = await req.mongo.logs.findPage({
+      ...filter,
+      sort: mongoSort(SORTABLE, paging),
+      skip: paging.skip,
+      limit: paging.take,
+    });
 
-    res.json(paginated(readings.map(serialize), total, paging));
+    const roomNames = await loadRoomNames(
+      req.db,
+      items.map((doc) => doc.meta.roomId),
+    );
+
+    const data = items.map((doc) =>
+      serialize(doc, roomNameOf(roomNames, doc.meta.roomId)),
+    );
+
+    res.json(paginated(data, total, paging));
   } catch (err) {
     return handleError(res, err);
   }
@@ -213,40 +238,36 @@ const DEFAULT_WINDOW_MS = 30 * 86_400_000;
 const MAX_BUCKETS = 5000;
 const AUTO_HOUR_LIMIT_MS = 14 * 86_400_000;
 
-function qualifiedFrom(schema) {
-  if (!isValidSlug(schema)) return null;
-
-  return `"${schema}".sensor_readings sr
-     JOIN "${schema}".sensors s
-       ON s.esp_id = sr.esp_id AND s.port = sr.sensor_port
-     LEFT JOIN "${schema}".rooms r ON r.id = s.room_id`;
-}
-
-function serializeBucket(row) {
-  const tempCount = Number(row.temp_count ?? 0);
-  const humCount = Number(row.hum_count ?? 0);
+function statsOf(bucket, prefix, avgKey) {
+  const count = Number(bucket[`${prefix}Count`] ?? 0);
+  const value = (key) =>
+    count === 0 ? null : decimalToNumber(bucket[`${prefix}${key}`]);
 
   return {
-    espId: row.esp_id === null ? null : String(row.esp_id),
-    sensorPort: row.sensor_port ?? null,
-    roomId: row.room_id === null ? null : String(row.room_id),
-    roomName: row.room_name ?? null,
-    periodStart: row.period_start,
+    count,
+    [`${prefix}Count`]: count,
+    [`${prefix}Sum`]: value("Sum"),
+    [`${prefix}SumSq`]: value("SumSq"),
+    [`${prefix}Min`]: value("Min"),
+    [`${prefix}Max`]: value("Max"),
+    [avgKey]: count === 0 ? null : decimalToNumber(bucket[avgKey]),
+  };
+}
 
-    tempCount,
-    tempSum: decimalToNumber(row.temp_sum),
-    tempSumSq: decimalToNumber(row.temp_sum_sq),
-    tempMin: decimalToNumber(row.temp_min),
-    tempMax: decimalToNumber(row.temp_max),
-    avgTemp: decimalToNumber(row.avg_temp),
+function serializeBucket(bucket, roomNames) {
+  const { espId, sensorPort, roomId, periodStart } = bucket._id;
 
-    humCount,
-    humSum: decimalToNumber(row.hum_sum),
-    humSumSq: decimalToNumber(row.hum_sum_sq),
-    humMin: decimalToNumber(row.hum_min),
-    humMax: decimalToNumber(row.hum_max),
-    avgHum: decimalToNumber(row.avg_hum),
+  const { count: tempCount, ...temp } = statsOf(bucket, "temp", "avgTemp");
+  const { count: humCount, ...hum } = statsOf(bucket, "hum", "avgHum");
 
+  return {
+    espId: espId ?? null,
+    sensorPort: sensorPort ?? null,
+    roomId: roomId ?? null,
+    roomName: roomNameOf(roomNames, roomId),
+    periodStart,
+    ...temp,
+    ...hum,
     readingsCount: Math.max(tempCount, humCount),
   };
 }
@@ -278,11 +299,9 @@ async function summary(req, res) {
         : requested;
 
     if (!GRANULARITIES[unit]) {
-      return res
-        .status(400)
-        .json({
-          error: "granularity inválida. Use uma destas: hour, day, auto",
-        });
+      return res.status(400).json({
+        error: "granularity inválida. Use uma destas: hour, day, auto",
+      });
     }
 
     const buckets = Math.ceil((end - start) / GRANULARITIES[unit]);
@@ -293,13 +312,7 @@ async function summary(req, res) {
       });
     }
 
-    const source = qualifiedFrom(req.tenant.schema);
-    if (!source) {
-      return res.status(400).json({ error: "Schema de tenant inválido" });
-    }
-
-    const filters = ["sr.recorded_at >= $3", "sr.recorded_at < $4"];
-    const params = [unit, String(timezone ?? DEFAULT_TIMEZONE), start, end];
+    const filter = {};
 
     if (espId) {
       const parsedEspId = toBigInt(espId);
@@ -308,8 +321,7 @@ async function summary(req, res) {
         return res.status(400).json({ error: "espId inválido" });
       }
 
-      params.push(parsedEspId);
-      filters.push(`s.esp_id = $${params.length}`);
+      filter.espId = parsedEspId;
     }
 
     if (port !== undefined && port !== "") {
@@ -319,8 +331,7 @@ async function summary(req, res) {
         return res.status(400).json({ error: "port inválida" });
       }
 
-      params.push(parsedPort);
-      filters.push(`s.port = $${params.length}`);
+      filter.sensorPort = parsedPort;
     }
 
     if (roomId) {
@@ -330,44 +341,29 @@ async function summary(req, res) {
         return res.status(400).json({ error: "roomId inválido" });
       }
 
-      params.push(parsedRoomId);
-      filters.push(`s.room_id = $${params.length}`);
+      filter.roomId = parsedRoomId;
     }
 
-    const sql = `
-      SELECT
-        s.esp_id     AS esp_id,
-        s.port       AS sensor_port,
-        s.room_id    AS room_id,
-        r.name       AS room_name,
-        (date_trunc($1, sr.recorded_at AT TIME ZONE $2) AT TIME ZONE $2) AS period_start,
+    const tz = String(timezone ?? DEFAULT_TIMEZONE);
 
-        count(sr.temp_value)                    AS temp_count,
-        sum(sr.temp_value)                      AS temp_sum,
-        sum(sr.temp_value * sr.temp_value)      AS temp_sum_sq,
-        min(sr.temp_value)                      AS temp_min,
-        max(sr.temp_value)                      AS temp_max,
-        avg(sr.temp_value)                      AS avg_temp,
+    const rows = await req.mongo.logs.summary({
+      ...filter,
+      from: start,
+      to: end,
+      unit,
+      timezone: tz,
+    });
 
-        count(sr.hum_value)                     AS hum_count,
-        sum(sr.hum_value)                       AS hum_sum,
-        sum(sr.hum_value * sr.hum_value)        AS hum_sum_sq,
-        min(sr.hum_value)                       AS hum_min,
-        max(sr.hum_value)                       AS hum_max,
-        avg(sr.hum_value)                       AS avg_hum
-      FROM ${source}
-      WHERE ${filters.join(" AND ")}
-      GROUP BY 1, 2, 3, 4, 5
-      ORDER BY 5 ASC, 1 ASC, 2 ASC
-    `;
-
-    const rows = await req.db.$queryRawUnsafe(sql, ...params);
+    const roomNames = await loadRoomNames(
+      req.db,
+      rows.map((row) => row._id.roomId),
+    );
 
     res.json({
-      data: rows.map(serializeBucket),
+      data: rows.map((row) => serializeBucket(row, roomNames)),
       meta: {
         granularity: unit,
-        timezone: String(timezone ?? DEFAULT_TIMEZONE),
+        timezone: tz,
         from: start,
         to: end,
         buckets: rows.length,

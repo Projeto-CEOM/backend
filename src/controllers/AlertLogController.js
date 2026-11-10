@@ -1,28 +1,27 @@
 const { handleError } = require("../utils/handleError");
-const { toBigInt, toPort, toDateRange } = require("../utils/parseQuery");
+const { toBigInt, toPort, toMongoDateRange } = require("../utils/parseQuery");
 const { decimalToNumber } = require("../utils/decimalToNumber");
-const { parsePagination, paginated } = require("../utils/pagination");
-
-const alertInclude = {
-  room: true,
-  sensor: true,
-};
+const {
+  parsePagination,
+  paginated,
+  mongoSort,
+} = require("../utils/pagination");
 
 const SORTABLE = {
-  id: "id",
+  id: "_id",
   triggeredAt: "triggeredAt",
   alertType: "alertType",
   value: "value",
-  roomName: "room.name",
+  roomName: "roomName",
 };
 
 function serialize(alert) {
   return {
-    id: alert.id.toString(),
-    roomId: alert.roomId.toString(),
-    roomName: alert.room?.name ?? null,
-    espId: alert.espId ? alert.espId.toString() : null,
-    sensorPort: alert.sensorPort,
+    id: alert._id.toString(),
+    roomId: alert.roomId,
+    roomName: alert.roomName ?? null,
+    espId: alert.espId ?? null,
+    sensorPort: alert.sensorPort ?? null,
     alertType: alert.alertType,
     value: decimalToNumber(alert.value),
     message: alert.message,
@@ -40,7 +39,7 @@ async function findAll(req, res) {
     });
     if (!paging) return;
 
-    const where = {};
+    const filter = {};
 
     if (roomId) {
       const parsedRoomId = toBigInt(roomId);
@@ -49,7 +48,7 @@ async function findAll(req, res) {
         return res.status(400).json({ error: "roomId inválido" });
       }
 
-      where.roomId = parsedRoomId;
+      filter.roomId = parsedRoomId;
     }
 
     if (espId) {
@@ -59,7 +58,7 @@ async function findAll(req, res) {
         return res.status(400).json({ error: "espId inválido" });
       }
 
-      where.espId = parsedEspId;
+      filter.espId = parsedEspId;
     }
 
     if (port !== undefined && port !== "") {
@@ -69,30 +68,23 @@ async function findAll(req, res) {
         return res.status(400).json({ error: "port inválida" });
       }
 
-      where.sensorPort = parsedPort;
+      filter.sensorPort = parsedPort;
     }
 
-    if (alertType) {
-      where.alertType = alertType;
-    } else if (type) {
-      where.alertType = { startsWith: `${type}_` };
-    }
+    if (alertType) filter.alertType = alertType;
+    else if (type) filter.family = type;
 
-    const triggeredAt = toDateRange(from, to);
-    if (triggeredAt) where.triggeredAt = triggeredAt;
+    const triggeredAt = toMongoDateRange(from, to);
+    if (triggeredAt) filter.triggeredAt = triggeredAt;
 
-    const [alerts, total] = await Promise.all([
-      req.db.alertLog.findMany({
-        where,
-        include: alertInclude,
-        orderBy: paging.orderBy,
-        skip: paging.skip,
-        take: paging.take,
-      }),
-      req.db.alertLog.count({ where }),
-    ]);
+    const { items, total } = await req.mongo.alerts.findPage({
+      ...filter,
+      sort: mongoSort(SORTABLE, paging),
+      skip: paging.skip,
+      limit: paging.take,
+    });
 
-    res.json(paginated(alerts.map(serialize), total, paging));
+    res.json(paginated(items.map(serialize), total, paging));
   } catch (err) {
     return handleError(res, err);
   }
@@ -100,17 +92,7 @@ async function findAll(req, res) {
 
 async function findById(req, res) {
   try {
-    const { id } = req.params;
-    const alertId = toBigInt(id);
-
-    if (alertId === null) {
-      return res.status(400).json({ error: "id inválido" });
-    }
-
-    const alert = await req.db.alertLog.findUnique({
-      where: { id: alertId },
-      include: alertInclude,
-    });
+    const alert = await req.mongo.alerts.findById(req.params.id);
 
     if (!alert) {
       return res.status(404).json({ error: "Alerta não encontrado" });

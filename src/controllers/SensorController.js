@@ -331,6 +331,11 @@ async function remove(req, res) {
 
     await req.db.sensor.delete({ where: { espId_port: key } });
 
+    await Promise.all([
+      req.mongo.logs.deleteBySensor({ espId: key.espId, sensorPort: key.port }),
+      req.mongo.alerts.detachSensor({ espId: key.espId, sensorPort: key.port }),
+    ]);
+
     res.status(200).json({ message: "Sensor removido com sucesso" });
   } catch (err) {
     if (err.code === "P2025") {

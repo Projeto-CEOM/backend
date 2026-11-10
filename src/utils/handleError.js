@@ -16,8 +16,16 @@ const DRIVER_CONNECTION_CODES = [
   "EPIPE",
 ];
 
+const MONGO_CONNECTION_ERRORS = [
+  "MongoServerSelectionError",
+  "MongoNetworkError",
+  "MongoNetworkTimeoutError",
+  "MongoNotConnectedError",
+  "MongoTopologyClosedError",
+];
+
 const CONNECTION_MESSAGES =
-  /can't reach database server|server has closed the connection|connection terminated|connection refused|getaddrinfo/i;
+  /can't reach database server|server has closed the connection|connection terminated|connection refused|getaddrinfo|econnrefused/i;
 
 function isDatabaseUnreachable(err) {
   let current = err;
@@ -26,6 +34,7 @@ function isDatabaseUnreachable(err) {
     if (PRISMA_CONNECTION_CODES.includes(current.code)) return true;
     if (DRIVER_CONNECTION_CODES.includes(current.code)) return true;
     if (current.name === "PrismaClientInitializationError") return true;
+    if (MONGO_CONNECTION_ERRORS.includes(current.name)) return true;
     if (
       typeof current.message === "string" &&
       CONNECTION_MESSAGES.test(current.message)

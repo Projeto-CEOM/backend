@@ -1,0 +1,26 @@
+node_modules
+src/generated
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+
+# Ferramentas de agentes / editores
+.agents
+.claude
+.windsurf
+AGENTS.md
+CLAUDE.md
+skills-lock.json
+
+# Não usados no runtime
+yarn.lock
+render.yaml
+simulator
+SisMAH.Apidog.json
+Dockerfile
+.dockerignore
+.trivyignore.yaml

@@ -3,6 +3,7 @@ const router = express.Router();
 const espController = require("../controllers/EspController");
 const requireRole = require("../middlewares/RequireRole");
 const { WRITER_ROLES } = require("../utils/roles");
+const scanController = require("../controllers/ScanController");
 
 const canWrite = requireRole(...WRITER_ROLES);
 
@@ -11,5 +12,8 @@ router.get("/:id", espController.findById);
 router.post("/", canWrite, espController.create);
 router.put("/:id", canWrite, espController.update);
 router.delete("/:id", canWrite, espController.remove);
+router.post("/:id/scan", canWrite, scanController.request);
+router.get("/:id/scan", scanController.status);
+router.delete("/:id/scan", canWrite, scanController.clear);
 
 module.exports = router;

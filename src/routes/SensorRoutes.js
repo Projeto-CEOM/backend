@@ -10,6 +10,7 @@ router.get("/", sensorController.findAll);
 router.get("/room/:roomId", sensorController.findByRoom);
 router.get("/:espId/:port", sensorController.findById);
 router.post("/", canWrite, sensorController.create);
+router.post("/register", canWrite, sensorController.register);
 router.put("/:espId/:port", canWrite, sensorController.update);
 router.delete("/:espId/:port", canWrite, sensorController.remove);
 

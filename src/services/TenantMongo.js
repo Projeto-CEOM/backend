@@ -1,4 +1,4 @@
-const logRepository = require("./LogRepository").default;
+const logRepository = require("./LogRepository");
 const alertRepository = require("./AlertRepository");
 
 function forTenant(tenantId) {

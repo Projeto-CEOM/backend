@@ -10,6 +10,7 @@ router.use("/auth", require("./AuthRoutes"));
 // Ingestão do ESP32: autentica por api key do tenant (ou JWT). Fica antes do
 // authMiddleware global porque resolve o tenant do seu próprio jeito.
 router.use("/readings", require("./SensorReadingRoutes"));
+router.use("/device", require("./DeviceRoutes"));
 
 // Daqui para baixo, tudo exige JWT válido.
 router.use(authMiddleware);

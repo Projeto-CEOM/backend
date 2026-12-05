@@ -23,6 +23,7 @@ function serialize(sensor) {
     espId: sensor.espId.toString(),
     port: sensor.port,
     enabled: sensor.enabled,
+    status: sensor.status,
     roomId: sensor.roomId ? sensor.roomId.toString() : null,
     roomName: sensor.room?.name ?? null,
     createdAt: sensor.createdAt,
@@ -144,7 +145,7 @@ async function findAll(req, res) {
     });
     if (!paging) return;
 
-    const { roomId, espId, enabled } = req.query;
+    const { roomId, espId, enabled, status } = req.query;
 
     const where = {};
 
@@ -175,6 +176,13 @@ async function findAll(req, res) {
 
       where.enabled = enabled === "true";
     }
+     if (status !== undefined) {
+      if (!["ATIVO", "PROCURANDO", "FALHOU"].includes(status)) {
+          return res.status(400).json({ error: "status inválido" });
+        }
+
+        where.status = status;
+      }
 
     const [sensors, total] = await Promise.all([
       req.db.sensor.findMany({
@@ -345,4 +353,81 @@ async function remove(req, res) {
   }
 }
 
-module.exports = { create, findAll, findById, findByRoom, update, remove };
+async function register(req, res) {
+  try {
+    const { espId, port } = req.body;
+    if (!requireFields(res, req.body, ["espId"])) return;
+
+    const parsedEspId = toBigInt(espId);
+    if (parsedEspId === null) {
+      return res.status(400).json({ error: "espId inválido" });
+    }
+
+    const esp = await req.db.esp.findUnique({ where: { id: parsedEspId } });
+    if (!esp) {
+      return res.status(404).json({ error: "ESP não encontrado" });
+    }
+
+    const busy = await req.db.sensor.findFirst({
+      where: { espId: esp.id, status: "PROCURANDO" },
+    });
+    if (busy) {
+      return res.status(409).json({
+        error: "ESP ocupado: já existe um sensor sendo cadastrado",
+        port: busy.port,
+      });
+    }
+
+    const rows = await req.db.sensor.findMany({
+      where: { espId: esp.id },
+      select: { port: true },
+    });
+    const used = new Set(rows.map((s) => s.port));
+
+    let finalPort = port;
+    if (finalPort === undefined || finalPort === null) {
+      finalPort = null;
+      for (let p = 2; p <= 247; p++) {
+        if (!used.has(p)) {
+          finalPort = p;
+          break;
+        }
+      }
+      if (finalPort === null) {
+        return res.status(409).json({ error: "Sem portas livres neste ESP" });
+      }
+    } else {
+      if (!Number.isInteger(finalPort) || finalPort < 2 || finalPort > 247) {
+        return res
+          .status(400)
+          .json({ error: "port deve ser um inteiro entre 2 e 247" });
+      }
+      if (used.has(finalPort)) {
+        return res
+          .status(409)
+          .json({ error: "Já existe um sensor nessa porta do ESP" });
+      }
+    }
+
+    const sensor = await req.db.sensor.create({
+      data: {
+        espId: esp.id,
+        port: finalPort,
+        roomId: esp.roomId,
+        status: "PROCURANDO",
+      },
+      include: sensorInclude,
+    });
+
+    res.status(201).json(serialize(sensor));
+  } catch (err) {
+    if (err.code === "P2002") {
+      return res
+        .status(409)
+        .json({ error: "Já existe um sensor nessa porta do ESP" });
+    }
+    return handleError(res, err);
+  }
+}
+
+module.exports = { create, register, findAll, findById, findByRoom, update, remove };

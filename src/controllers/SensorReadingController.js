@@ -120,6 +120,10 @@ async function create(req, res) {
       return res.status(409).json({ error: "Sensor desabilitado" });
     }
 
+    if (sensor.status !== "ATIVO") {
+      return res.status(409).json({ error: "Sensor ainda não confirmado" });
+    }
+
     const { values, invalid } = parseValues(req.body);
 
     if (invalid.length > 0) {

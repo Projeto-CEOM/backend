@@ -1,6 +1,8 @@
 const { handleError } = require("../utils/handleError");
 const ScanState = require("../services/ScanState");
+const { pedidoPendente } = require("./ChangeController");
 const { toBigInt, toPort } = require("../utils/parseQuery");
+
 
 async function config(req, res) {
   try {
@@ -34,6 +36,7 @@ async function pendentes(req, res) {
     res.json({
       pendentes: rows.map((s) => s.port),
       scan: ScanState.get(req.tenant.id, espId)?.status === "PEDIDO",
+      troca: pedidoPendente(req.tenant.id, espId),
     });
   } catch (err) {
     return handleError(res, err);
